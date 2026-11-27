@@ -18,7 +18,7 @@ export interface CampaignDataType {
   targetAmount: number;
   raisedAmount: number;
   category: string;
-    status: "active" | "completed";
+  status: "active" | "completed";
   createdAt?: string;
   updatedAt?: string;
 }

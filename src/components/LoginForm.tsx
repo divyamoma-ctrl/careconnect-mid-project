@@ -1,26 +1,23 @@
-
 // import { useForm } from "react-hook-form";
 // import { yupResolver } from "@hookform/resolvers/yup";
 
-// import {
-//   Box,
-//   Button,
-//   Card,
-//   Typography,
-//   Link,
-// } from "@mui/material";
+// import { Box, Button } from "@mui/material";
 
 // import type { LoginPayload } from "../types/interface/login.interface";
 
 // import DynamicInput from "./common/DynamicInput";
 // import { loginSchema } from "../services/validation/loginSchema";
 // import { LoginInputData } from "../services/json/login.json";
+// import { toast } from "sonner";
+// import { loginUserFns } from "../services/helper/api-functions/auth.function";
+// import { useNavigate } from "react-router-dom";
+// import Cookies from "js-cookie";
+// import { useAppDispatch } from "../hooks/useRedux";
 
-// interface LoginFormProps {
-//   onRegisterClick: () => void;
-// }
+// const LoginForm = () => {
+//   const navigate = useNavigate();
+//   const dispatch = useAppDispatch()
 
-// const LoginForm = ({ onRegisterClick }: LoginFormProps) => {
 //   const {
 //     register,
 //     reset,
@@ -28,110 +25,86 @@
 //     formState: { errors },
 //   } = useForm<LoginPayload>({
 //     resolver: yupResolver(loginSchema),
-//     defaultValues: {
-//       email: "",
-//       password: "",
-//     },
+//     // defaultValues: {
+//     //   email: "",
+//     //   password: "",
+//     // },
 //   });
 
-//   const onSubmit = (data: LoginPayload) => {
+//   const onSubmit = async (data: LoginPayload) => {
 //     console.log("Login Data:", data);
 
+//     const response = await loginUserFns(data);
+//     console.log("response from login page:", response);
+//     if (response?.success) {
+//       Cookies.set("token", "true", {
+//         expires: 1,
+//         secure: true,
+//         sameSite: "strict",
+//       });
+//       Cookies.set("role", response?.data?.role, {
+//         expires: 1,
+//         secure: true,
+//         sameSite: "strict",
+//       });
+//       Cookies.set("userDetails", JSON.stringify(response?.data), {
+//         expires: 1,
+//         secure: true,
+//         sameSite: "strict",
+//       });
+//       toast.success(response?.message);
+//       reset()
+//     } else {
+//       toast.error(response?.message);
+//     }
 //     // Later we will connect Appwrite here.
+//     // toast.success("Registered Successfully!");
+//     // reset();
 
-//     reset();
+//     if (response?.data?.role === "admin") {
+//       navigate("/admin/dashboard");
+//     }
 //   };
 
 //   return (
-//     <Card
-//       elevation={0}
+//     <Box
+//       component="form"
+//       onSubmit={handleSubmit(onSubmit)}
 //       sx={{
+//         display: "flex",
+//         flexDirection: "column",
+//         gap: 2,
 //         width: "100%",
 //         maxWidth: "420px",
 //         mx: "auto",
-//         borderRadius: "16px",
-//         p: { xs: 2, sm: 3 },
-//         backgroundColor: "#ffffff",
+//         pt: 2,
 //       }}
 //     >
-//       <Typography
-//         variant="h5"
-//         sx={{ textAlign: "center", mb: 1 }}
-//       >
-//         Welcome Back!
-//       </Typography>
+//       {LoginInputData.map((input) => (
+//         <DynamicInput
+//           key={input.name}
+//           label={input.label}
+//           type={input.type}
+//           placeholder={input.placeholder}
+//           register={register(input.name)}
+//           error={!!errors[input.name]}
+//           helperText={errors[input.name]?.message}
+//         />
+//       ))}
 
-//       <Typography
-//         variant="body2"
-//         sx={{
-//           textAlign: "center",
-//           color: "text.secondary",
-//           mb: 3,
-//         }}
-//       >
-//         Login to continue your journey with CareConnect.
-//       </Typography>
-
-//       <Box
-//         component="form"
-//         onSubmit={handleSubmit(onSubmit)}
-//         sx={{
-//           display: "flex",
-//           flexDirection: "column",
-//           gap: 2,
-//         }}
-//       >
-//         {LoginInputData.map((input) => (
-//           <DynamicInput
-//             key={input.name}
-//             label={input.label}
-//             type={input.type}
-//             placeholder={input.placeholder}
-//             register={register(input.name)}
-//             error={!!errors[input.name]}
-//             helperText={errors[input.name]?.message}
-//           />
-//         ))}
-
-//         <Button
-//           variant="contained"
-//           type="submit"
-//           fullWidth
-//         >
-//           Login
-//         </Button>
-
-//         <Typography
-//           variant="body2"
-         
-//           sx={{  textAlign:"center",mt: 1 }}
-//         >
-//           New user?{" "}
-//           <Link
-//             component="button"
-//             type="button"
-//             underline="hover"
-//             onClick={onRegisterClick}
-//             sx={{ fontWeight: 600 }}
-//           >
-//             Register
-//           </Link>
-//         </Typography>
-//       </Box>
-//     </Card>
+//       <Button variant="contained" type="submit" fullWidth>
+//         Login
+//       </Button>
+//     </Box>
 //   );
 // };
 
 // export default LoginForm;
 
-
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
-import {
-  Box,
-  Button,
-} from "@mui/material";
+import { Box, Button, CircularProgress, Typography } from "@mui/material";
 
 import type { LoginPayload } from "../types/interface/login.interface";
 
@@ -139,8 +112,15 @@ import DynamicInput from "./common/DynamicInput";
 import { loginSchema } from "../services/validation/loginSchema";
 import { LoginInputData } from "../services/json/login.json";
 import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
+import { loginUserThunk } from "../store/slice/auth.slice";
 
 const LoginForm = () => {
+  const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { isLoading, isError } = useAppSelector((state) => state.auth);
+
   const {
     register,
     reset,
@@ -148,19 +128,29 @@ const LoginForm = () => {
     formState: { errors },
   } = useForm<LoginPayload>({
     resolver: yupResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-    },
   });
 
-  const onSubmit = (data: LoginPayload) => {
-    console.log("Login Data:", data);
+  const onSubmit = async (data: LoginPayload) => {
+    try {
+      const response = await dispatch(loginUserThunk(data)).unwrap();
 
-    // Later we will connect Appwrite here.
- toast.success("Logged in Successfully!")
-    reset();
-  
+      console.log("Login Response:", response);
+
+      if (response.success) {
+        toast.success(response.message);
+        reset();
+
+        if (response.data?.role === "admin") {
+          navigate("/admin/dashboard");
+        } else {
+          navigate("/");
+        }
+      }
+    } catch (error: any) {
+      console.log("Login Error:", error);
+
+      toast.error(typeof error === "string" ? error : "Login Failed");
+    }
   };
 
   return (
@@ -189,12 +179,40 @@ const LoginForm = () => {
         />
       ))}
 
+      {isError && (
+        <Typography color="error" variant="body2">
+          {isError}
+        </Typography>
+      )}
+      {/* <Button variant="contained" type="submit" fullWidth
+         disabled={isLoading}>
+        {isLoading ? <CircularProgress /> : "Login"}
+      </Button> */}
       <Button
         variant="contained"
         type="submit"
         fullWidth
+        disabled={isLoading}
+        sx={{
+          backgroundColor: "primary.main",
+          color: "primary.contrastText",
+
+          "&:hover": {
+            backgroundColor: "primary.dark",
+          },
+
+          "&.Mui-disabled": {
+            backgroundColor: "primary.main",
+            color: "primary.contrastText",
+            opacity: 0.8,
+          },
+        }}
       >
-        Login
+        {isLoading ? (
+          <CircularProgress size={22} sx={{ color: "inherit" }} />
+        ) : (
+          "Login"
+        )}
       </Button>
     </Box>
   );

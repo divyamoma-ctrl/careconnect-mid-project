@@ -1,9 +1,6 @@
-
-
-
-
 import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
+
 import {
   ChevronDown,
   Heart,
@@ -12,7 +9,17 @@ import {
   SquareMenu,
   X,
 } from "lucide-react";
+
+import { toast } from "sonner";
+
 import AuthDialog from "../../auth/AuthDialog";
+
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
+
+import {
+  handleOpenAuthDialog,
+  logoutUserThunk,
+} from "../../store/slice/auth.slice";
 
 interface MenuItem {
   label: string;
@@ -45,7 +52,7 @@ const whatWeDoItems: MenuItem[] = [
   },
   {
     label: "Child Welfare",
-    path: "/child-welfare",
+    path: "/children-welfare",
   },
   {
     label: "Our Work",
@@ -56,23 +63,51 @@ const whatWeDoItems: MenuItem[] = [
 const MainHeader = () => {
   const [openMenu, setOpenMenu] = useState(false);
   const [isCanvasOpen, setIsCanvasOpen] = useState(false);
-   const [authOpen, setAuthOpen] = useState(false);
+
+  const dispatch = useAppDispatch();
+
+  const { isAuthenticate, role } = useAppSelector((state) => state.auth);
+
+  console.log("Isauth", role, isAuthenticate);
+
   const location = useLocation();
 
+  // Close mobile sidebar
   const closeCanvas = () => {
     setIsCanvasOpen(false);
     setOpenMenu(false);
   };
 
+  // Open Login / Register Dialog
   const handleAuthOpen = () => {
-  setIsCanvasOpen(false);
-  setOpenMenu(false);
-  setAuthOpen(true);
-};
+    closeCanvas();
+    dispatch(handleOpenAuthDialog());
+  };
+
+  // Logout User
+  const logout = async () => {
+    try {
+      const response = await dispatch(logoutUserThunk()).unwrap();
+
+      console.log("logout response", response);
+
+      if (response?.success) {
+        toast.success(response?.message);
+
+        closeCanvas();
+      } else {
+        toast.error(response?.message);
+      }
+    } catch (error: any) {
+      toast.error(
+        typeof error === "string" ? error : error?.message || "Logout Failed",
+      );
+    }
+  };
 
   // Check if any "What We Do" sub-route is currently active
   const isWhatWeDoActive = whatWeDoItems.some(
-    (item) => location.pathname === item.path
+    (item) => location.pathname === item.path,
   );
 
   return (
@@ -81,16 +116,14 @@ const MainHeader = () => {
 
       <div className="bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-
           {/* ================= LEFT SIDE ================= */}
 
           <div className="flex items-center gap-3">
-
             {/* MOBILE HAMBURGER */}
 
             <button
               onClick={() => setIsCanvasOpen(true)}
-              className="md:hidden"
+              className="lg:hidden"
               aria-label="Open menu"
             >
               <SquareMenu size={25} strokeWidth={1.5} />
@@ -120,7 +153,6 @@ const MainHeader = () => {
           {/* ================= DESKTOP NAVIGATION ================= */}
 
           <nav className="hidden items-center gap-7 lg:flex">
-
             {/* Home + About Us */}
 
             {menuItems.slice(0, 2).map((item) => (
@@ -195,24 +227,32 @@ const MainHeader = () => {
                 {item.label}
               </NavLink>
             ))}
-<button
-  onClick={handleAuthOpen}
-  className="rounded-full border border-yellow-400 px-5 py-2 font-semibold text-gray-800 transition hover:bg-yellow-50"
->
-  Login / Register
-</button>
+
+            {/* LOGIN / LOGOUT */}
+
+            {isAuthenticate ? (
+              <button
+                onClick={logout}
+                className="rounded-full border border-yellow-400 px-5 py-2 font-semibold text-gray-800 transition hover:bg-yellow-50"
+              >
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={handleAuthOpen}
+                className="rounded-full border border-yellow-400 px-5 py-2 font-semibold text-gray-800 transition hover:bg-yellow-50"
+              >
+                Login
+              </button>
+            )}
+
             {/* ================= DONATE ================= */}
 
             <NavLink
               to="/donateNow"
               className="flex items-center gap-1.5 rounded-full bg-yellow-400 px-5 py-2 font-semibold text-gray-800 transition hover:bg-yellow-500"
             >
-              <Heart
-                size={14}
-                color="#000000"
-                fill="black"
-              />
-
+              <Heart size={14} color="#000000" fill="black" />
               Donate Now
             </NavLink>
           </nav>
@@ -221,14 +261,9 @@ const MainHeader = () => {
 
           <NavLink
             to="/donate"
-            className="flex items-center gap-1.5 rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-gray-800 md:hidden"
+            className="flex items-center gap-1.5 rounded-full bg-yellow-400 px-4 py-2 text-sm font-semibold text-gray-800 lg:hidden"
           >
-            <Heart
-              size={13}
-              color="#000000"
-              fill="black"
-            />
-
+            <Heart size={13} color="#000000" fill="black" />
             Donate
           </NavLink>
         </div>
@@ -243,27 +278,20 @@ const MainHeader = () => {
         ></div>
       )}
 
-      {/* ================= MOBILE OFFCANVAS (BLACK THEME) ================= */}
+      {/* ================= MOBILE OFFCANVAS ================= */}
 
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-black p-5 text-xs text-white shadow-xl transition-transform duration-300 md:hidden ${
-          isCanvasOpen
-            ? "translate-x-0"
-            : "-translate-x-full"
+        className={`fixed left-0 top-0 z-50 flex h-full w-72 flex-col justify-between bg-black p-5 text-xs text-white shadow-xl transition-transform duration-300 lg:hidden ${
+          isCanvasOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
         <div>
-
           {/* ================= SIDEBAR HEADER ================= */}
 
           <div className="flex items-center justify-between border-b border-zinc-800 pb-5">
-
             {/* Logo */}
 
-            <NavLink
-              to="/"
-              onClick={closeCanvas}
-            >
+            <NavLink to="/" onClick={closeCanvas}>
               <div className="flex items-center gap-2">
                 <div className="rounded-lg bg-yellow-400 p-1.5">
                   <HeartHandshake className="h-5 w-5 text-slate-900" />
@@ -282,17 +310,13 @@ const MainHeader = () => {
               aria-label="Close menu"
               className="text-white hover:text-gray-300"
             >
-              <X
-                size={24}
-                strokeWidth={1.5}
-              />
+              <X size={24} strokeWidth={1.5} />
             </button>
           </div>
 
           {/* ================= TOPBAR ITEMS ================= */}
 
           <div className="border-b border-zinc-800 py-5 text-xs">
-
             {/* Get Help */}
 
             <NavLink
@@ -305,7 +329,6 @@ const MainHeader = () => {
 
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-600"></span>
               </span>
-
               Get Help Now
             </NavLink>
 
@@ -317,24 +340,31 @@ const MainHeader = () => {
               className="flex items-center gap-2 px-3 py-2 text-xs text-white hover:bg-zinc-900 rounded-lg transition"
             >
               <Mail size={16} />
-
               Contact Us
             </NavLink>
 
-            {/* Login */}
+            {/* LOGIN / LOGOUT */}
 
-          <button
-  onClick={handleAuthOpen}
-  className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white transition hover:bg-zinc-900"
->
-  Login / Register
-</button>
+            {isAuthenticate ? (
+              <button
+                onClick={logout}
+                className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white transition hover:bg-zinc-900"
+              >
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={handleAuthOpen}
+                className="block w-full rounded-lg px-3 py-2 text-left text-xs text-white transition hover:bg-zinc-900"
+              >
+                Login 
+              </button>
+            )}
           </div>
 
           {/* ================= MOBILE NAVIGATION ================= */}
 
           <nav className="flex flex-col gap-1 py-5 text-xs">
-
             {/* Home + About Us */}
 
             {menuItems.slice(0, 2).map((item) => (
@@ -383,7 +413,9 @@ const MainHeader = () => {
                     onClick={closeCanvas}
                     className={({ isActive }) =>
                       `px-3 py-2 text-xs transition ${
-                        isActive ? "font-bold text-yellow-400" : "text-gray-300 hover:text-yellow-400"
+                        isActive
+                          ? "font-bold text-yellow-400"
+                          : "text-gray-300 hover:text-yellow-400"
                       }`
                     }
                   >
@@ -421,20 +453,12 @@ const MainHeader = () => {
           onClick={closeCanvas}
           className="flex items-center justify-center gap-2 rounded-full bg-yellow-400 px-3 py-2 text-xs font-semibold text-black transition hover:bg-yellow-500"
         >
-          <Heart
-            size={16}
-            color="#000000"
-            fill="black"
-          />
-
+          <Heart size={16} color="#000000" fill="black" />
           Donate Now
         </NavLink>
       </aside>
 
-      <AuthDialog
-  open={authOpen}
-  onClose={() => setAuthOpen(false)}
-/>
+      <AuthDialog />
     </>
   );
 };

@@ -185,6 +185,9 @@ import {
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
+import { logoutUserThunk } from "../../store/slice/auth.slice";
+import { toast } from "sonner";
 
 interface SideBarProps {
   open: boolean;
@@ -192,6 +195,36 @@ interface SideBarProps {
 }
 
 const SideBar = ({ open, onClose }: SideBarProps) => {
+
+
+    const dispatch = useAppDispatch();
+  
+    const { isAuthenticate, role } = useAppSelector((state) => state.auth);
+
+
+  
+    console.log("Isauth", role, isAuthenticate);
+
+    // Logout User
+  const logout = async () => {
+    try {
+      const response = await dispatch(logoutUserThunk()).unwrap();
+
+      console.log("logout response", response);
+
+      if (response?.success) {
+        toast.success(response?.message);
+
+      
+      } else {
+        toast.error(response?.message);
+      }
+    } catch (error: any) {
+      toast.error(
+        typeof error === "string" ? error : error?.message || "Logout Failed",
+      );
+    }
+  };
   const drawerContent = (
     <Box
       sx={{
@@ -315,7 +348,7 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
           <ListItemText primary="Settings" />
         </ListItemButton>
 
-        <ListItemButton sx={menuStyle}>
+        <ListItemButton sx={menuStyle} onClick={logout}>
           <ListItemIcon sx={iconStyle}>
             <LogOut size={20} />
           </ListItemIcon>

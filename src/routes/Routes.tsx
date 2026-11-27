@@ -21,6 +21,8 @@ import Users from "../pages/admin/Users";
 import Volunteers from "../pages/admin/Volunteers";
 import AdminCampaigns from "../pages/admin/AdminCampaigns";
 import VolunteerApplicationPage from "../pages/VolunteerApplicationPage";
+import AdminProtect from "../components/AdminProtect";
+import AuthenticationProtect from "../components/AuthenticationProtect";
 
 const Routes = createBrowserRouter([
   // -------- USER --------
@@ -88,36 +90,38 @@ const Routes = createBrowserRouter([
 
   // ======= ADMIN ========
 
-  {
-    path: "/admin",
-    element: <AdminWrapper />,
-    children: [
-      // {
-      //   index: true,
-      //   element: <Navigate to="/admin/dashboard" replace />,
-      // },
-      {
-        path: "dashboard",
-        element: <Dashboard />,
-      },
-      {
-        path: "users",
-        element: <Users />,
-      },
-      // {
-      //   path: "ngos",
-      //   element: <NGOs />,
-      // },
-      {
-        path: "volunteers",
-        element: <Volunteers />,
-      },
-      {
-        path: "campaigns",
-        element: <AdminCampaigns />,
-      },
-    ],
-  },
+ {
+  path: "/admin",
+  element: <AuthenticationProtect />,
+  children: [
+    {
+      element: <AdminProtect />,
+      children: [
+        {
+          element: <AdminWrapper />,
+          children: [
+            {
+              path: "dashboard",
+              element: <Dashboard />,
+            },
+            {
+              path: "users",
+              element: <Users />,
+            },
+            {
+              path: "volunteers",
+              element: <Volunteers />,
+            },
+            {
+              path: "campaigns",
+              element: <AdminCampaigns />,
+            },
+          ],
+        },
+      ],
+    },
+  ],
+},
   {
     path: "*",
     element: <NotFound />,

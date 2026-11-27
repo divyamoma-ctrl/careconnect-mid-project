@@ -19,6 +19,8 @@ interface NavbarProps {
 }
 
 const Navbar = ({ onMenuClick }: NavbarProps) => {
+
+  
   return (
     <AppBar
       position="fixed"

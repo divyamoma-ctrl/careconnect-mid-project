@@ -578,7 +578,7 @@ export const InitiativeSlider: React.FC<InitiativeSliderProps> = ({
                         <h3 className="font-bold text-neutral-900 text-base leading-snug line-clamp-2">
                           {support.title}
                         </h3>
-                        <p className="mt-2 text-xs text-neutral-500 line-clamp-2">
+                        <p className="mt-2 text-xs text-neutral-500 leading-relaxed">
                           {support.description}
                         </p>
                       </div>
