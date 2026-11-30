@@ -23,6 +23,120 @@ import AdminCampaigns from "../pages/admin/AdminCampaigns";
 import VolunteerApplicationPage from "../pages/VolunteerApplicationPage";
 import AdminProtect from "../components/AdminProtect";
 import AuthenticationProtect from "../components/AuthenticationProtect";
+import CampaignSupportRecord from "../pages/admin/CampaignSupportRecords";
+
+// const Routes = createBrowserRouter([
+//   // -------- USER --------
+//   {
+//     path: "/",
+//     element: <UserWrapper />,
+//     children: [
+//       {
+//         index: true,
+//         element: <Home />,
+//       },
+
+//       {
+//         path: "aboutus",
+//         element: <AboutUs />,
+//       },
+//       {
+//         path: "WhatWedo",
+//         element: <WhatWeDo />,
+//       },
+//       {
+//         path: "children-welfare",
+//         element: <ChildWelfare />,
+//       },
+//       {
+//         path: "women-support",
+//         element: <WomenSupport />,
+//       },
+//       {
+//         path: "our-work",
+//         element: <OurWork />,
+//       },
+
+//       {
+//         path: "campaigns",
+//         element: <Campaigns />,
+//       },
+//       {
+//         path: "campaigns/:id",
+//         element: <CampaignDetails />,
+//       },
+
+//       {
+//         path: "volunteer",
+//         element: <Volunteer />,
+//       },
+//       {
+//         path: "volunteerapplication/:id",
+//         element: <VolunteerApplicationPage/>,
+//       },
+//       {
+//         path: "/emergency-help",
+//         element: <EmergencyHelp />,
+//       },
+//       {
+//         path: "contact",
+//         element: <Contact />,
+//       },
+//       {
+//         path: "donateNow",
+//         element: <DonateNow />,
+//       },
+//     ],
+//   },
+
+//   // ======= ADMIN ========
+
+// {
+//   path: "/admin",
+//   element: <AuthenticationProtect />,
+//   children: [
+//     {
+//       element: <AdminWrapper />,
+//       children: [
+//         {
+//           path: "dashboard",
+//           element: <Dashboard />,
+//         },
+//         {
+//           path: "users",
+//           element: (
+//             <AdminProtect>
+//               <Users />
+//             </AdminProtect>
+//           ),
+//         },
+//         {
+//           path: "volunteers",
+//           element: <Volunteers />,
+//         },
+//         {
+//           path: "campaigns",
+//           element: <AdminCampaigns />,
+//         },
+// {
+//            path: "campaign-support-record",
+//           element: <CampaignSupportRecord />,
+//         },
+//       ],
+//     },
+//   ],
+// },
+//   {
+//     path: "*",
+//     element: <NotFound />,
+//   },
+// ]);
+
+// export default Routes;
+
+
+
+
 
 const Routes = createBrowserRouter([
   // -------- USER --------
@@ -34,7 +148,6 @@ const Routes = createBrowserRouter([
         index: true,
         element: <Home />,
       },
-
       {
         path: "aboutus",
         element: <AboutUs />,
@@ -55,7 +168,6 @@ const Routes = createBrowserRouter([
         path: "our-work",
         element: <OurWork />,
       },
-
       {
         path: "campaigns",
         element: <Campaigns />,
@@ -64,17 +176,16 @@ const Routes = createBrowserRouter([
         path: "campaigns/:id",
         element: <CampaignDetails />,
       },
-
       {
         path: "volunteer",
         element: <Volunteer />,
       },
       {
         path: "volunteerapplication/:id",
-        element: <VolunteerApplicationPage/>,
+        element: <VolunteerApplicationPage />,
       },
       {
-        path: "/emergency-help",
+        path: "emergency-help",
         element: <EmergencyHelp />,
       },
       {
@@ -88,40 +199,56 @@ const Routes = createBrowserRouter([
     ],
   },
 
-  // ======= ADMIN ========
+  // -------- ADMIN PANEL --------
+  {
+    path: "/admin",
+    element: <AuthenticationProtect />,
+    children: [
+      {
+        element: <AdminWrapper />,
+        children: [
+          {
+            path: "dashboard",
+            element: <Dashboard />,
+          },
+          {
+            path: "users",
+            element: (
+              <AdminProtect>
+                <Users />
+              </AdminProtect>
+            ),
+          },
+          {
+            path: "volunteers",
+            element: (
+              <AdminProtect allowCoordinator>
+                <Volunteers />
+              </AdminProtect>
+            ),
+          },
+          {
+            path: "campaigns",
+            element: (
+              <AdminProtect allowCoordinator>
+                <AdminCampaigns />
+              </AdminProtect>
+            ),
+          },
+          {
+            path: "campaign-support-record",
+            element: (
+              <AdminProtect allowCoordinator>
+                <CampaignSupportRecord />
+              </AdminProtect>
+            ),
+          },
+        ],
+      },
+    ],
+  },
 
- {
-  path: "/admin",
-  element: <AuthenticationProtect />,
-  children: [
-    {
-      element: <AdminProtect />,
-      children: [
-        {
-          element: <AdminWrapper />,
-          children: [
-            {
-              path: "dashboard",
-              element: <Dashboard />,
-            },
-            {
-              path: "users",
-              element: <Users />,
-            },
-            {
-              path: "volunteers",
-              element: <Volunteers />,
-            },
-            {
-              path: "campaigns",
-              element: <AdminCampaigns />,
-            },
-          ],
-        },
-      ],
-    },
-  ],
-},
+  // -------- NOT FOUND --------
   {
     path: "*",
     element: <NotFound />,

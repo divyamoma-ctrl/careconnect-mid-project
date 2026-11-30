@@ -101,6 +101,9 @@
 
 // export default LoginForm;
 
+
+
+
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 
@@ -140,11 +143,17 @@ const LoginForm = () => {
         toast.success(response.message);
         reset();
 
-        if (response.data?.role === "admin") {
-          navigate("/admin/dashboard");
-        } else {
-          navigate("/");
-        }
+     const role = response.data?.role;
+
+      if (role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (role === "program_coordinator") {
+        navigate("/admin/dashboard");
+      } else if (role === "volunteer") {
+        navigate("/admin/dashboard");
+      } else {
+        navigate("/");
+      }
       }
     } catch (error: any) {
       console.log("Login Error:", error);

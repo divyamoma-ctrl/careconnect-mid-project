@@ -8,8 +8,9 @@ export interface AuthState {
   isAuthChecking: boolean;
   isError: string | null;
   isAuthenticate: boolean;
-  role: string | null;
-  user: any | null;
+  role: UserRole | null;
+  // user: any | null;
+  user: PlainUser | null;
 }
 
 
@@ -24,6 +25,14 @@ export interface PlainUser {
   name: string;
   email: string;
   phone: string;
-  password: string;
-  role: "admin" | "user" | string;
+  password?: string;
+  role: "admin" | "user" | "program_coordinator"| "volunteer";
 }
+
+
+
+export type UserRole =
+  | "admin"
+  | "program_coordinator"
+  | "user"
+  | "volunteer"

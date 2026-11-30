@@ -1,4 +1,5 @@
-import type { CampaignInputType } from "../../types/interface/campaignDialogForm.interface";
+
+import type { CampaignInputType } from "../../types/interface/campaign.interface";
 
 export const CampaignInputData: CampaignInputType[] = [
   {
@@ -6,6 +7,12 @@ export const CampaignInputData: CampaignInputType[] = [
     label: "Campaign Title",
     type: "text",
     placeholder: "Enter Campaign Title",
+  },
+  {
+    name: "description",
+    label: "Campaign Description",
+    type: "text",
+    placeholder: "Enter Campaign Description",
   },
   {
     name: "category",
@@ -29,11 +36,5 @@ export const CampaignInputData: CampaignInputType[] = [
     label: "Target Amount",
     type: "number",
     placeholder: "Enter Target Amount",
-  },
-  {
-    name: "raisedAmount",
-    label: "Raised Amount",
-    type: "number",
-    placeholder: "Enter Raised Amount",
   },
 ];

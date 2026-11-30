@@ -1,34 +1,56 @@
 
-
-// import { useState } from "react";
+// import { useEffect, useState } from "react";
 // import { useNavigate, useParams } from "react-router-dom";
+
 // import {
 //   ArrowLeft,
 //   Heart,
 //   ShieldCheck,
 //   HandHeart,
-//   IndianRupee,
 // } from "lucide-react";
+
 // import { useForm } from "react-hook-form";
 // import { yupResolver } from "@hookform/resolvers/yup";
 // import { toast } from "sonner";
 
-// import { campaigns } from "../services/json/campaign.json";
-// import { campaignDonationSchema } from "../services/validation/campaignDonationSchema";
-// import {
-//   campaignFormData,
+// import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
+// import { getCampaignsThunk } from "../store/slice/campaignCrud.slice";
 
-// } from "../services/json/campaignDonationForm.json";
+// import {
+//   campaignDonationSchema,
+//   type DonationFormData,
+// } from "../services/validation/campaignDonationSchema";
+
+// import CampaignDonationForm from "../components/campains/CampaignDonationForm";
+
+// import type { CampaignDonationPayload } from "../types/interface/campaignDonation.interface";
+// import { createCampaignSupportFns } from "../services/helper/api-functions/campaignSupport.function";
 
 // const CampaignDetails = () => {
 //   const { id } = useParams();
 //   const navigate = useNavigate();
 
-//   const [isSubmitting, setIsSubmitting] = useState(false);
-//   const [isSaved, setIsSaved] = useState(false); // Saved / Favorite State
+//   const dispatch = useAppDispatch();
 
-//   // Find the selected campaign using the URL ID
-//   const campaign = campaigns.find((item) => String(item.id) === id);
+//   const { campaigns, isLoading } = useAppSelector(
+//     (state) => state.campaignCrud
+//   );
+
+//   const [isSubmitting, setIsSubmitting] = useState(false);
+//   const [isSaved, setIsSaved] = useState(false);
+
+//   // Fetch campaigns from Appwrite
+//   useEffect(() => {
+//     dispatch(
+//       getCampaignsThunk({
+//         page: 1,
+//         limit: 100,
+//       })
+//     );
+//   }, [dispatch]);
+
+//   // Find selected campaign using URL ID
+//   const campaign = campaigns.find((item) => item.$id === id);
 
 //   // React Hook Form
 //   const {
@@ -36,8 +58,8 @@
 //     handleSubmit,
 //     reset,
 //     formState: { errors },
-//   } = useForm<CampaignFormData>({
-//     resolver: yupResolver(campaignDonationSchema) as any,
+//   } = useForm<DonationFormData>({
+//     resolver: yupResolver(campaignDonationSchema),
 //     defaultValues: {
 //       donorName: "",
 //       email: "",
@@ -51,48 +73,77 @@
 //   const handleToggleSave = () => {
 //     setIsSaved((prev) => {
 //       const nextState = !prev;
+
 //       toast.success(
-//         nextState ? "Campaign saved to your favorites!" : "Campaign removed from favorites."
+//         nextState
+//           ? "Campaign saved to your favorites!"
+//           : "Campaign removed from favorites."
 //       );
+
 //       return nextState;
 //     });
 //   };
 
 //   // Handle donation form submission
-//   const onSubmit = async (data: CampaignFormData) => {
-//     try {
-//       setIsSubmitting(true);
 
-//       const donationDetails = {
-//         campaignId: campaign?.id,
-//         campaignTitle: campaign?.title,
-//         ...data,
-//       };
+// const onSubmit = async (data: CampaignDonationPayload) => {
+//   try {
+//     setIsSubmitting(true);
 
-//       console.log("Donation Details:", donationDetails);
+//     const supportPayload = {
+//       campaignId: campaign!.$id,
+//       donorName: data.donorName,
+//       email: data.email,
+//       phone: data.phone,
+//       amount: data.amount,
+//       message: data.message || "",
+//     };
 
-//       toast.info(
-//         "Form validated successfully. Donation integration is pending."
-//       );
-
+//     const response = await createCampaignSupportFns(
+//       supportPayload
+//     );
+//     console.log("Camaign donation support response:", response);
+//     if (response.success) {
+//       toast.success(response.message);
 //       reset();
-//     } catch (error) {
-//       console.error("Donation submission error:", error);
-//       toast.error("Something went wrong. Please try again.");
-//     } finally {
-//       setIsSubmitting(false);
+//     } else {
+//       toast.error(response.message || "Submission Failed");
 //     }
-//   };
 
-//   // Handle an invalid campaign ID
+//   } catch (error) {
+//     console.error("Campaign Support Error:", error);
+//     toast.error("Something went wrong. Please try again.");
+//   } finally {
+//     setIsSubmitting(false);
+//   }
+// };
+
+
+//   // Loading State
+//   if (isLoading) {
+//     return (
+//       <section className="flex min-h-[60vh] items-center justify-center bg-amber-50/60 px-4">
+//         <p className="text-sm font-medium text-gray-600">
+//           Loading campaign details...
+//         </p>
+//       </section>
+//     );
+//   }
+
+//   // Handle Invalid Campaign ID
 //   if (!campaign) {
 //     return (
 //       <section className="flex min-h-[60vh] flex-col items-center justify-center bg-amber-50 px-4 text-center">
 //         <Heart className="mb-4 h-12 w-12 text-amber-500" />
-//         <h2 className="text-2xl font-bold text-gray-950">Campaign Not Found</h2>
+
+//         <h2 className="text-2xl font-bold text-gray-950">
+//           Campaign Not Found
+//         </h2>
+
 //         <p className="mt-2 text-gray-600">
 //           The campaign you are looking for does not exist.
 //         </p>
+
 //         <button
 //           type="button"
 //           onClick={() => navigate("/campaigns")}
@@ -107,6 +158,7 @@
 //   return (
 //     <section className="min-h-screen bg-amber-50/60 px-4 py-10 sm:px-6 lg:px-10">
 //       <div className="mx-auto max-w-7xl">
+
 //         {/* Back Button */}
 //         <button
 //           type="button"
@@ -118,14 +170,16 @@
 //         </button>
 
 //         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-5">
+
 //           {/* Campaign Information */}
 //           <div className="space-y-6 lg:col-span-3">
+
 //             <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">
-              
+
 //               {/* Image & Heart Save Action */}
 //               <div className="relative">
 //                 <img
-//                   src={campaign.image}
+//                   src={campaign.imageurl}
 //                   alt={campaign.title}
 //                   className="h-64 w-full object-cover sm:h-80"
 //                 />
@@ -134,16 +188,20 @@
 //                   {campaign.category}
 //                 </span>
 
-//                 {/* Red Love / Save Button */}
+//                 {/* Save Button */}
 //                 <button
 //                   type="button"
-//                   aria-label={isSaved ? "Remove from saved" : "Save campaign"}
+//                   aria-label={
+//                     isSaved ? "Remove from saved" : "Save campaign"
+//                   }
 //                   onClick={handleToggleSave}
 //                   className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:scale-110 hover:bg-white"
 //                 >
 //                   <Heart
 //                     className={`h-5 w-5 transition-colors ${
-//                       isSaved ? "fill-red-500 text-red-500" : "text-slate-600"
+//                       isSaved
+//                         ? "fill-red-500 text-red-500"
+//                         : "text-slate-600"
 //                     }`}
 //                   />
 //                 </button>
@@ -162,6 +220,7 @@
 //                   {campaign.description}
 //                 </p>
 
+//                 {/* Fundraising Target */}
 //                 <div className="mt-7 rounded-xl bg-linear-to-r from-amber-100 via-yellow-50 to-white p-5">
 //                   <div className="flex items-center gap-3">
 //                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-gray-950">
@@ -172,8 +231,10 @@
 //                       <p className="text-sm text-gray-600">
 //                         Campaign fundraising target
 //                       </p>
+
 //                       <p className="text-2xl font-extrabold text-gray-950">
-//                         ₹{Number(campaign.targetAmount).toLocaleString("en-IN")}
+//                         ₹
+//                         {Number(campaign.targetAmount).toLocaleString("en-IN")}
 //                       </p>
 //                     </div>
 //                   </div>
@@ -186,6 +247,7 @@
 //               <h2 className="text-xl font-bold text-gray-950">
 //                 Your Support Makes a Difference
 //               </h2>
+
 //               <p className="mt-3 leading-7 text-gray-600">
 //                 Every contribution helps CareConnect support women, protect
 //                 children, and create opportunities for a better future.
@@ -197,10 +259,12 @@
 //                   size={22}
 //                   className="mt-1 shrink-0 text-amber-600"
 //                 />
+
 //                 <div>
 //                   <h3 className="font-semibold text-gray-900">
 //                     Give with confidence
 //                   </h3>
+
 //                   <p className="mt-1 text-sm leading-6 text-gray-600">
 //                     Please verify your details before submitting your donation
 //                     information.
@@ -210,119 +274,16 @@
 //             </div>
 //           </div>
 
-//           {/* ================ Donation Form ==============*/}
+//           {/* Donation Form */}
 //           <div className="lg:col-span-2">
-//             <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-lg shadow-amber-900/5">
-//               <div className="bg-linear-to-br from-gray-950 via-gray-900 to-gray-800 px-6 py-7 text-white">
-//                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400 text-gray-950">
-//                   <Heart size={25} fill="currentColor" />
-//                 </div>
-//                 <h2 className="text-2xl font-extrabold">
-//                   Support This Campaign
-//                 </h2>
-//                 <p className="mt-2 text-sm leading-6 text-gray-300">
-//                   Your kindness can help create a brighter tomorrow.
-//                 </p>
-//               </div>
-
-//               <form
-//                 onSubmit={handleSubmit(onSubmit)}
-//                 className="space-y-5 p-6"
-//               >
-//                 {campaignFormData.map((field) => {
-//                   const fieldName = field.name as keyof campaignFormData;
-
-//                   return (
-//                     <div key={field.name}>
-//                       <label
-//                         htmlFor={field.name}
-//                         className="mb-2 block text-sm font-semibold text-gray-800"
-//                       >
-//                         {field.label}
-//                         {field.name === "phone" && (
-//                           <span className="ml-1 font-normal text-gray-400">
-//                             (Optional)
-//                           </span>
-//                         )}
-//                       </label>
-
-//                       <div className="relative">
-//                         {field.name === "amount" && (
-//                           <IndianRupee
-//                             size={17}
-//                             className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
-//                           />
-//                         )}
-
-//                         <input
-//                           id={field.name}
-//                           type={field.type}
-//                           placeholder={field.placeholder}
-//                           min={field.name === "amount" ? 1 : undefined}
-//                           step={field.name === "amount" ? 1 : undefined}
-//                           {...register(fieldName)}
-//                           className={`w-full rounded-lg border bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-100 ${
-//                             field.name === "amount" ? "pl-9" : ""
-//                           } ${
-//                             errors[fieldName]
-//                               ? "border-red-400"
-//                               : "border-gray-200"
-//                           }`}
-//                         />
-//                       </div>
-
-//                       {errors[fieldName] && (
-//                         <p className="mt-1.5 text-sm text-red-600">
-//                           {errors[fieldName]?.message}
-//                         </p>
-//                       )}
-//                     </div>
-//                   );
-//                 })}
-
-//                 {/* Optional Message */}
-//                 <div>
-//                   <label
-//                     htmlFor="message"
-//                     className="mb-2 block text-sm font-semibold text-gray-800"
-//                   >
-//                     Message{" "}
-//                     <span className="font-normal text-gray-400">(Optional)</span>
-//                   </label>
-
-//                   <textarea
-//                     id="message"
-//                     rows={3}
-//                     placeholder="Write a message of support..."
-//                     {...register("message" as keyof CampaignFormDataType)}
-//                     className={`w-full resize-y rounded-lg border bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-100 ${
-//                       errors.message ? "border-red-400" : "border-gray-200"
-//                     }`}
-//                   />
-
-//                   {errors.message && (
-//                     <p className="mt-1.5 text-sm text-red-600">
-//                       {errors.message.message}
-//                     </p>
-//                   )}
-//                 </div>
-
-//                 {/* Submit Button */}
-//                 <button
-//                   type="submit"
-//                   disabled={isSubmitting}
-//                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-amber-400 to-yellow-400 px-5 py-3.5 font-bold text-gray-950 shadow-sm transition hover:from-amber-300 hover:to-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
-//                 >
-//                   <Heart size={19} />
-//                   {isSubmitting ? "Submitting..." : "Continue with Donation"}
-//                 </button>
-
-//                 <p className="text-center text-xs leading-5 text-gray-500">
-//                   Your contribution can help make a meaningful difference.
-//                 </p>
-//               </form>
-//             </div>
+//             <CampaignDonationForm
+//               register={register}
+//               errors={errors}
+//               isSubmitting={isSubmitting}
+//               onSubmit={handleSubmit(onSubmit)}
+//             />
 //           </div>
+
 //         </div>
 //       </div>
 //     </section>
@@ -335,39 +296,69 @@
 
 
 
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+
 import {
   ArrowLeft,
   Heart,
   ShieldCheck,
   HandHeart,
-  IndianRupee,
 } from "lucide-react";
+
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { toast } from "sonner";
 
-import { campaigns } from "../services/json/campaign.json";
+import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
+
+import { getCampaignsThunk } from "../store/slice/campaignCrud.slice";
+
 import {
-  campaignFormData,
-} from "../services/json/campaignDonationForm.json";
+  handleOpenAuthDialog,
+  handleAuthModeChange,
+} from "../store/slice/auth.slice";
 
 import {
   campaignDonationSchema,
   type DonationFormData,
 } from "../services/validation/campaignDonationSchema";
 
+import CampaignDonationForm from "../components/campains/CampaignDonationForm";
+
+import type { CampaignDonationPayload } from "../types/interface/campaignDonation.interface";
+
+import { createCampaignSupportFns } from "../services/helper/api-functions/campaignSupport.function";
+
 const CampaignDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
+  const dispatch = useAppDispatch();
+
+  const { campaigns, isLoading } = useAppSelector(
+    (state) => state.campaignCrud
+  );
+
+  const { isAuthenticate, user } = useAppSelector(
+    (state) => state.auth
+  );
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
-  // Find the selected campaign using the URL ID
-  const campaign = campaigns.find((item) => String(item.$id) === id);
+  // Fetch campaigns from Appwrite
+  useEffect(() => {
+    dispatch(
+      getCampaignsThunk({
+        page: 1,
+        limit: 10,
+      })
+    );
+  }, [dispatch]);
+
+  // Find selected campaign using URL ID
+  const campaign = campaigns.find((item) => item.$id === id);
 
   // React Hook Form
   const {
@@ -386,6 +377,19 @@ const CampaignDetails = () => {
     },
   });
 
+
+  useEffect(() => {
+    if (user) {
+      reset({
+        donorName: user.name || "",
+        email: user.email || "",
+        phone: user.phone || "",
+        amount: undefined,
+        message: "",
+      });
+    }
+  }, [user, reset]); 
+
   // Toggle Save / Favorite Handler
   const handleToggleSave = () => {
     setIsSaved((prev) => {
@@ -401,33 +405,72 @@ const CampaignDetails = () => {
     });
   };
 
-  // Handle donation form submission
-  const onSubmit = async (data: DonationFormData) => {
+  // Handle donation submission after authentication
+  const onSubmit = async (data: CampaignDonationPayload) => {
     try {
       setIsSubmitting(true);
 
-      const donationDetails = {
-        campaignId: campaign?.$id,
-        campaignTitle: campaign?.title,
-        ...data,
+      const supportPayload = {
+        campaignId: campaign!.$id,
+        donorName: data.donorName,
+        email: data.email,
+        phone: data.phone,
+        amount: data.amount,
+        message: data.message || "",
       };
 
-      console.log("Donation Details:", donationDetails);
-
-      toast.info(
-        "Form validated successfully. Donation integration is pending."
+      const response = await createCampaignSupportFns(
+        supportPayload
       );
 
-      reset();
+      console.log("Campaign donation support response:", response);
+
+      if (response.success) {
+        toast.success(response.message);
+        reset();
+      } else {
+        toast.error(
+          response.message || "Submission Failed"
+        );
+      }
     } catch (error) {
-      console.error("Donation submission error:", error);
+      console.error("Campaign Support Error:", error);
       toast.error("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Handle an invalid campaign ID
+  // Check authentication before form validation
+  const handleDonationFormSubmit = (
+    event: React.FormEvent<HTMLFormElement>
+  ) => {
+    if (!isAuthenticate) {
+      event.preventDefault();
+      toast.info("To support this campaign, please login first.");
+
+
+      dispatch(handleAuthModeChange("LOGIN"));
+      dispatch(handleOpenAuthDialog());
+
+      return;
+    }
+
+    handleSubmit(onSubmit)(event);
+  };
+
+  // Loading State
+  if (isLoading) {
+    return (
+      <section className="flex min-h-[60vh] items-center justify-center bg-amber-50/60 px-4">
+        <p className="text-sm font-medium text-gray-600">
+          Loading campaign details...
+        </p>
+      </section>
+    );
+  }
+
+  // Handle Invalid Campaign ID
   if (!campaign) {
     return (
       <section className="flex min-h-[60vh] flex-col items-center justify-center bg-amber-50 px-4 text-center">
@@ -476,7 +519,7 @@ const CampaignDetails = () => {
               {/* Image & Heart Save Action */}
               <div className="relative">
                 <img
-                  src={campaign.image}
+                  src={campaign.imageurl}
                   alt={campaign.title}
                   className="h-64 w-full object-cover sm:h-80"
                 />
@@ -488,7 +531,9 @@ const CampaignDetails = () => {
                 {/* Save Button */}
                 <button
                   type="button"
-                  aria-label={isSaved ? "Remove from saved" : "Save campaign"}
+                  aria-label={
+                    isSaved ? "Remove from saved" : "Save campaign"
+                  }
                   onClick={handleToggleSave}
                   className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 shadow-md backdrop-blur-sm transition hover:scale-110 hover:bg-white"
                 >
@@ -515,9 +560,9 @@ const CampaignDetails = () => {
                   {campaign.description}
                 </p>
 
+                {/* Fundraising Target */}
                 <div className="mt-7 rounded-xl bg-linear-to-r from-amber-100 via-yellow-50 to-white p-5">
                   <div className="flex items-center gap-3">
-
                     <div className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-400 text-gray-950">
                       <HandHeart size={23} />
                     </div>
@@ -528,10 +573,12 @@ const CampaignDetails = () => {
                       </p>
 
                       <p className="text-2xl font-extrabold text-gray-950">
-                        ₹{Number(campaign.targetAmount).toLocaleString("en-IN")}
+                        ₹
+                        {Number(
+                          campaign.targetAmount
+                        ).toLocaleString("en-IN")}
                       </p>
                     </div>
-
                   </div>
                 </div>
               </div>
@@ -544,9 +591,10 @@ const CampaignDetails = () => {
               </h2>
 
               <p className="mt-3 leading-7 text-gray-600">
-                Every contribution helps CareConnect support women, protect
-                children, and create opportunities for a better future.
-                Together, we can turn compassion into meaningful action.
+                Every contribution helps CareConnect support women,
+                protect children, and create opportunities for a
+                better future. Together, we can turn compassion
+                into meaningful action.
               </p>
 
               <div className="mt-5 flex items-start gap-3">
@@ -561,152 +609,22 @@ const CampaignDetails = () => {
                   </h3>
 
                   <p className="mt-1 text-sm leading-6 text-gray-600">
-                    Please verify your details before submitting your donation
-                    information.
+                    Please verify your details before submitting
+                    your donation information.
                   </p>
                 </div>
               </div>
             </div>
-
           </div>
 
-          {/* ================ Donation Form ============== */}
+          {/* Donation Form */}
           <div className="lg:col-span-2">
-            <div className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-lg shadow-amber-900/5">
-
-              <div className="bg-linear-to-br from-gray-950 via-gray-900 to-gray-800 px-6 py-7 text-white">
-
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-amber-400 text-gray-950">
-                  <Heart size={25} fill="currentColor" />
-                </div>
-
-                <h2 className="text-2xl font-extrabold">
-                  Support This Campaign
-                </h2>
-
-                <p className="mt-2 text-sm leading-6 text-gray-300">
-                  Your kindness can help create a brighter tomorrow.
-                </p>
-              </div>
-
-              <form
-                onSubmit={handleSubmit(onSubmit)}
-                className="space-y-5 p-6"
-              >
-
-                {/* Dynamic Form Fields */}
-                {campaignFormData.map((field) => {
-                  const fieldName =
-                    field.name as keyof DonationFormData;
-
-                  return (
-                    <div key={field.name}>
-
-                      <label
-                        htmlFor={field.name}
-                        className="mb-2 block text-sm font-semibold text-gray-800"
-                      >
-                        {field.label}
-
-                        {field.name === "phone" && (
-                          <span className="ml-1 font-normal text-gray-400">
-                            (Optional)
-                          </span>
-                        )}
-                      </label>
-
-                      <div className="relative">
-
-                        {field.name === "amount" && (
-                          <IndianRupee
-                            size={17}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"
-                          />
-                        )}
-
-                        <input
-                          id={field.name}
-                          type={field.type}
-                          placeholder={field.placeholder}
-                          min={field.name === "amount" ? 1 : undefined}
-                          step={field.name === "amount" ? 1 : undefined}
-                          {...register(
-                            fieldName,
-                            field.name === "amount"
-                              ? { valueAsNumber: true }
-                              : {}
-                          )}
-                          className={`w-full rounded-lg border bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-100 ${
-                            field.name === "amount" ? "pl-9" : ""
-                          } ${
-                            errors[fieldName]
-                              ? "border-red-400"
-                              : "border-gray-200"
-                          }`}
-                        />
-
-                      </div>
-
-                      {errors[fieldName] && (
-                        <p className="mt-1.5 text-sm text-red-600">
-                          {errors[fieldName]?.message}
-                        </p>
-                      )}
-
-                    </div>
-                  );
-                })}
-
-                {/* Optional Message */}
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="mb-2 block text-sm font-semibold text-gray-800"
-                  >
-                    Message{" "}
-                    <span className="font-normal text-gray-400">
-                      (Optional)
-                    </span>
-                  </label>
-
-                  <textarea
-                    id="message"
-                    rows={3}
-                    placeholder="Write a message of support..."
-                    {...register("message")}
-                    className={`w-full resize-y rounded-lg border bg-gray-50 px-4 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-100 ${
-                      errors.message
-                        ? "border-red-400"
-                        : "border-gray-200"
-                    }`}
-                  />
-
-                  {errors.message && (
-                    <p className="mt-1.5 text-sm text-red-600">
-                      {errors.message.message}
-                    </p>
-                  )}
-                </div>
-
-                {/* Submit Button */}
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-linear-to-r from-amber-400 to-yellow-400 px-5 py-3.5 font-bold text-gray-950 shadow-sm transition hover:from-amber-300 hover:to-yellow-300 disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  <Heart size={19} />
-
-                  {isSubmitting
-                    ? "Submitting..."
-                    : "Continue with Donation"}
-                </button>
-
-                <p className="text-center text-xs leading-5 text-gray-500">
-                  Your contribution can help make a meaningful difference.
-                </p>
-
-              </form>
-            </div>
+            <CampaignDonationForm
+              register={register}
+              errors={errors}
+              isSubmitting={isSubmitting}
+              onSubmit={handleDonationFormSubmit}
+            />
           </div>
 
         </div>

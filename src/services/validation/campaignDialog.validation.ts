@@ -13,14 +13,16 @@ export const campaignSchema = yup.object({
     .positive("Amount must be greater than zero")
     .required("Target amount is required"),
 
-  raisedAmount: yup
-    .number()
-    .typeError("Enter a valid amount")
-    .min(0, "Raised amount cannot be negative")
-    .required("Raised amount is required"),
-
   status: yup
     .string()
-    .oneOf(["active", "completed"])
+    .oneOf(["active", "inactive", "completed"])
     .required("Status is required"),
+
+  imageurl: yup
+    .mixed<File>()
+    .required("Campaign image is required"),
 });
+
+export type CampaignPayloadType = yup.InferType<
+  typeof campaignSchema
+>;
