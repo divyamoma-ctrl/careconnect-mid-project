@@ -2,20 +2,26 @@ import { Box, Chip, Divider, Typography } from "@mui/material";
 
 import { Clock, MapPin } from "lucide-react";
 
-interface VolunteerApplicationDetailsProps {
-  role: {
-    id: number;
-    title: string;
-    description: string;
-    category: string;
-    icon: React.ElementType;
-  };
+// interface OpportunitylicationDetailsProps {
+//   role: {
+//     id: number;
+//     title: string;
+//     description: string;
+//     category: string;
+//     icon: React.ElementType;
+//   };
+// }
+
+import type { RoleItem } from "../../types/interface/volunteerOpportunity.interface";
+
+interface OpportunitylicationDetailsProps {
+  role: RoleItem;
 }
 
-const VolunteerApplicationDetails = ({
+const OpportunityApplicationDetails = ({
   role,
-}: VolunteerApplicationDetailsProps) => {
-  const RoleIcon = role.icon;
+}: OpportunitylicationDetailsProps) => {
+  // const RoleIcon = role.iconName;
 
   return (
     <Box
@@ -92,7 +98,7 @@ const VolunteerApplicationDetails = ({
             }}
           >
             {/* Role Icon */}
-            <Box
+            {/* <Box
               sx={{
                 width: 56,
                 height: 56,
@@ -105,8 +111,8 @@ const VolunteerApplicationDetails = ({
                 justifyContent: "center",
               }}
             >
-              <RoleIcon size={28} />
-            </Box>
+               <RoleIcon size={28} /> 
+            </Box> */}
 
             {/* Role Title and Category */}
             <Box>
@@ -207,4 +213,4 @@ const VolunteerApplicationDetails = ({
   );
 };
 
-export default VolunteerApplicationDetails;
+export default OpportunityApplicationDetails;

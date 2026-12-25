@@ -85,7 +85,7 @@ const StoryCard: React.FC<StoryCardProps> = ({ story }) => {
         />
 
         {/* Image overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-gray-950/65 via-transparent to-gray-950/10" />
+        <div className="absolute inset-0 bg-linear-to-t from-gray-950/65 via-transparent to-gray-950/10" />
 
         {/* Image caption */}
         <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-7">

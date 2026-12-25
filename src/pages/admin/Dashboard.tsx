@@ -1,643 +1,462 @@
-
+import { useEffect } from "react";
 
 import {
   Box,
   Card,
   CardContent,
-  Chip,
   Container,
   Grid,
-  LinearProgress,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
   Typography,
+  CircularProgress,
 } from "@mui/material";
 
 import {
   Users,
-  HeartHandshake,
+  HandHeart,
   Megaphone,
-  IndianRupee,
-  ArrowUpRight,
+  ClipboardList,
+  BriefcaseBusiness,
+  LifeBuoy,
+  CircleCheck,
+  Clock,
+  CheckCircle2,
+  HeartHandshake,
 } from "lucide-react";
 
-// ---------------- SAMPLE DATA ----------------
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux";
 
-interface UserData {
-  id: number;
-  name: string;
-  email: string;
-  status: string;
-}
-
-interface VolunteerData {
-  id: number;
-  name: string;
-  email: string;
-  role: string;
-  appliedDate: string;
-  status: string;
-}
-
-interface CampaignData {
-  id: number;
-  name: string;
-  target: number;
-  raised: number;
-  status: string;
-}
-
-interface DonationData {
-  id: number;
-  donorName: string;
-  campaign: string;
-  amount: number;
-  date: string;
-  paymentStatus: string;
-}
-
-const users: UserData[] = [
-  { id: 1, name: "Ananya Sharma", email: "ananya@gmail.com", status: "Active" },
-  { id: 2, name: "Priya Das", email: "priya@gmail.com", status: "Active" },
-  { id: 3, name: "Rahul Roy", email: "rahul@gmail.com", status: "Active" },
-  { id: 4, name: "Sneha Sen", email: "sneha@gmail.com", status: "Inactive" },
-];
-
-const volunteerApplications: VolunteerData[] = [
-  {
-    id: 1,
-    name: "Ananya Sharma",
-    email: "ananya@gmail.com",
-    role: "Weekend Child Tutor",
-    appliedDate: "14 Nov 2026",
-    status: "Pending",
-  },
-  {
-    id: 2,
-    name: "Priya Das",
-    email: "priya@gmail.com",
-    role: "Digital Storyteller",
-    appliedDate: "15 Nov 2026",
-    status: "Approved",
-  },
-  {
-    id: 3,
-    name: "Riya Sen",
-    email: "riya@gmail.com",
-    role: "Pro-Bono Legal Counsel",
-    appliedDate: "16 Nov 2026",
-    status: "Pending",
-  },
-  {
-    id: 4,
-    name: "Rahul Roy",
-    email: "rahul@gmail.com",
-    role: "Emergency Shelter Caretaker",
-    appliedDate: "16 Nov 2026",
-    status: "Rejected",
-  },
-];
-
-const campaigns: CampaignData[] = [
-  {
-    id: 1,
-    name: "Education for Every Child",
-    target: 100000,
-    raised: 65000,
-    status: "Active",
-  },
-  {
-    id: 2,
-    name: "Women Restart Program",
-    target: 150000,
-    raised: 90000,
-    status: "Active",
-  },
-  {
-    id: 3,
-    name: "Healthy Childhood",
-    target: 120000,
-    raised: 70000,
-    status: "Active",
-  },
-];
-
-const donations: DonationData[] = [
-  {
-    id: 1,
-    donorName: "Amit Sharma",
-    campaign: "Education for Every Child",
-    amount: 5000,
-    date: "16 Nov 2026",
-    paymentStatus: "Completed",
-  },
-  {
-    id: 2,
-    donorName: "Sneha Das",
-    campaign: "Women Restart Program",
-    amount: 2500,
-    date: "15 Nov 2026",
-    paymentStatus: "Completed",
-  },
-  {
-    id: 3,
-    donorName: "Rahul Sen",
-    campaign: "Healthy Childhood",
-    amount: 1000,
-    date: "14 Nov 2026",
-    paymentStatus: "Pending",
-  },
-  {
-    id: 4,
-    donorName: "Priya Roy",
-    campaign: "Education for Every Child",
-    amount: 3000,
-    date: "13 Nov 2026",
-    paymentStatus: "Completed",
-  },
-];
-
-// ---------------- DASHBOARD COMPONENT ----------------
+import { getCampaignsThunk } from "../../store/slice/campaignCrud.slice";
+import { getDonationRecordsThunk } from "../../store/slice/donationCrud.slice";
+import { getOpportunityApplicationsThunk } from "../../store/slice/opportunityApplicationCrud.slice";
+import { getOpportunitiesThunk } from "../../store/slice/opportunityCrud.slice";
+import { getSupportRequestsThunk } from "../../store/slice/supportRequestCrud.slice";
+import { getAdminUsersThunk } from "../../store/slice/userManangement.slice";
 
 const Dashboard = () => {
-  // Calculate dashboard figures from sample data
+  const dispatch = useAppDispatch();
 
-  const totalUsers = users.length;
+  // ---------------- REDUX STATES ----------------
 
-  const totalVolunteerApplications = volunteerApplications.length;
+  const {
+    // adminUsers,
+    pagination: userPagination,
+    isLoading: usersLoading,
+  } = useAppSelector((state) => state.userManagement);
+
+  const {
+    campaigns,
+    pagination: campaignPagination,
+    isLoading: campaignsLoading,
+  } = useAppSelector((state) => state.campaignCrud);
+
+  const {
+    donationRecords,
+    pagination: donationPagination,
+    isLoading: donationsLoading,
+  } = useAppSelector((state) => state.donationCrud);
+
+  const {
+    applications,
+    total: totalApplications,
+    isLoading: applicationsLoading,
+  } = useAppSelector((state) => state.opportunityApplicationCrud);
+
+  const {
+    // opportunities,
+    pagination: opportunityPagination,
+    isLoading: opportunitiesLoading,
+  } = useAppSelector((state) => state.opportunityCrud);
+
+  const {
+    supportRequests,
+    totalItems: totalSupportRequests,
+    isLoading: supportLoading,
+  } = useAppSelector((state) => state.supportRequest);
+
+  // ---------------- FETCH DASHBOARD DATA ----------------
+
+  useEffect(() => {
+    dispatch(getAdminUsersThunk({ page: 1, limit: 100 }));
+
+    dispatch(getCampaignsThunk({ page: 1, limit: 100 }));
+
+    dispatch(getDonationRecordsThunk({ page: 1, limit: 100 }));
+
+    dispatch(
+      getOpportunityApplicationsThunk({
+        page: 1,
+        limit: 100,
+      }),
+    );
+
+    dispatch(getOpportunitiesThunk({ page: 1, limit: 100 }));
+
+    dispatch(getSupportRequestsThunk({ page: 1, limit: 100 }));
+  }, [dispatch]);
+
+  // ---------------- LOADING ----------------
+
+  const isDashboardLoading =
+    usersLoading ||
+    campaignsLoading ||
+    donationsLoading ||
+    applicationsLoading ||
+    opportunitiesLoading ||
+    supportLoading;
+
+  // ---------------- SUMMARY CALCULATIONS ----------------
 
   const activeCampaigns = campaigns.filter(
-    (campaign) => campaign.status === "Active"
+    (campaign) => campaign.status === "active",
   ).length;
 
-  const totalDonations = donations.reduce(
-    (total, donation) => total + donation.amount,
-    0
-  );
-
-  console.log("TotalDonations:", totalDonations);
-  const completedDonations = donations
-    .filter((donation) => donation.paymentStatus === "Completed")
-    .reduce((total, donation) => total + donation.amount, 0);
-
-  const pendingApplications = volunteerApplications.filter(
-    (application) => application.status === "Pending"
+  const successfulDonations = donationRecords.filter(
+    (donation) => donation.paymentStatus === "success",
   ).length;
 
-  const formatINR = (amount: number) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
+  const pendingApplications = applications.filter(
+    (application) => application.status === "pending",
+  ).length;
+
+  const resolvedRequests = supportRequests.filter(
+    (request) => request.status === "resolved",
+  ).length;
+
+  // ---------------- FORMAT NUMBER ----------------
+
+  const formatNumber = (value: number) => {
+    return new Intl.NumberFormat("en-IN").format(value);
   };
 
-  const getStatusColor = (status: string) => {
-    if (status === "Approved" || status === "Completed" || status === "Active") {
-      return "success";
-    }
+  // ---------------- MAIN SUMMARY CARDS ----------------
 
-    if (status === "Pending") {
-      return "warning";
-    }
-
-    if (status === "Rejected" || status === "Inactive") {
-      return "error";
-    }
-
-    return "default";
-  };
-
-  const stats = [
+  const mainStats = [
     {
       title: "Total Users",
-      value: totalUsers,
-      subtitle: "Registered users",
+      value: userPagination.totalItems,
+      subtitle: "Registered non-admin users",
       icon: Users,
       color: "#2563EB",
       background: "#EFF6FF",
     },
     {
-      title: "Volunteer Applications",
-      value: totalVolunteerApplications,
-      subtitle: `${pendingApplications} applications pending`,
-      icon: HeartHandshake,
+      title: "Total Donations",
+      value: donationPagination.totalItems,
+      subtitle: "All recorded donations",
+      icon: HandHeart,
+      color: "#15803D",
+      background: "#DCFCE7",
+    },
+    {
+      title: "Total Campaigns",
+      value: campaignPagination.totalItems,
+      subtitle: "All created campaigns",
+      icon: Megaphone,
       color: "#D97706",
       background: "#FEF3C7",
     },
     {
-      title: "Active Campaigns",
-      value: activeCampaigns,
-      subtitle: "Currently running",
-      icon: Megaphone,
+      title: "Volunteer Applications",
+      value: totalApplications,
+      subtitle: "Total applications received",
+      icon: HeartHandshake,
       color: "#7C3AED",
       background: "#F3E8FF",
     },
     {
-      title: "Total Donations",
-      value: formatINR(completedDonations),
-      subtitle: "Successfully collected",
-      icon: IndianRupee,
-      color: "#059669",
-      background: "#D1FAE5",
+      title: "Total Opportunities",
+      value: opportunityPagination.totalItems,
+      subtitle: "Volunteer and career opportunities",
+      icon: BriefcaseBusiness,
+      color: "#0891B2",
+      background: "#CFFAFE",
+    },
+    {
+      title: "Support Requests",
+      value: totalSupportRequests,
+      subtitle: "Total submitted requests",
+      icon: LifeBuoy,
+      color: "#DB2777",
+      background: "#FCE7F3",
     },
   ];
 
+  // ---------------- SECONDARY SUMMARY CARDS ----------------
+
+  const secondaryStats = [
+    {
+      title: "Active Campaigns",
+      value: activeCampaigns,
+      subtitle: "In the loaded campaign records",
+      icon: CircleCheck,
+      color: "#15803D",
+    },
+    {
+      title: "Successful Donations",
+      value: successfulDonations,
+      subtitle: "In the loaded donation records",
+      icon: CheckCircle2,
+      color: "#2563EB",
+    },
+    {
+      title: "Pending Applications",
+      value: pendingApplications,
+      subtitle: "Awaiting review in loaded records",
+      icon: Clock,
+      color: "#D97706",
+    },
+    {
+      title: "Resolved Requests",
+      value: resolvedRequests,
+      subtitle: "In the loaded support requests",
+      icon: ClipboardList,
+      color: "#7C3AED",
+    },
+  ];
+
+  // ---------------- REUSABLE MAIN CARD ----------------
+
+  const SummaryCard = ({ item }: { item: (typeof mainStats)[number] }) => {
+    const Icon = item.icon;
+
+    return (
+      <Card
+        elevation={0}
+        sx={{
+          height: "100%",
+          border: "1px solid #E5E7EB",
+          borderRadius: 3,
+          transition: "all 0.25s ease",
+          "&:hover": {
+            transform: "translateY(-4px)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.06)",
+          },
+        }}
+      >
+        <CardContent sx={{ p: 2.5 }}>
+          <Stack
+            sx={{
+              direction: "row",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+            }}
+          >
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: "#737373",
+                  mb: 1.5,
+                }}
+              >
+                {item.title}
+              </Typography>
+
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 700,
+                  color: "#171717",
+                  mb: 0.8,
+                }}
+              >
+                {isDashboardLoading ? (
+                  <CircularProgress size={24} />
+                ) : (
+                  formatNumber(item.value)
+                )}
+              </Typography>
+
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  color: "#737373",
+                  lineHeight: 1.5,
+                }}
+              >
+                {item.subtitle}
+              </Typography>
+            </Box>
+
+            <Box
+              sx={{
+                width: 46,
+                height: 46,
+                borderRadius: 2.5,
+                backgroundColor: item.background,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <Icon size={23} color={item.color} />
+            </Box>
+          </Stack>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  // ---------------- REUSABLE SECONDARY CARD ----------------
+
+  const SmallSummaryCard = ({
+    item,
+  }: {
+    item: (typeof secondaryStats)[number];
+  }) => {
+    const Icon = item.icon;
+
+    return (
+      <Card
+        elevation={0}
+        sx={{
+          border: "1px solid #E5E7EB",
+          borderRadius: 3,
+          height: "100%",
+        }}
+      >
+        <CardContent sx={{ p: 2 }}>
+          <Stack sx={{ direction: "row", alignItems: "center" }} spacing={1.5}>
+            <Box
+              sx={{
+                width: 40,
+                height: 40,
+                borderRadius: 2,
+                backgroundColor: "#F5F5F5",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0,
+              }}
+            >
+              <Icon size={21} color={item.color} />
+            </Box>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                sx={{
+                  fontSize: 13,
+                  color: "#737373",
+                  fontWeight: 500,
+                }}
+              >
+                {item.title}
+              </Typography>
+
+              <Typography
+                variant="h5"
+                sx={{
+                  fontWeight: 700,
+                  color: "#171717",
+                  mt: 0.3,
+                }}
+              >
+                {isDashboardLoading ? "..." : formatNumber(item.value)}
+              </Typography>
+            </Box>
+          </Stack>
+
+          <Typography
+            sx={{
+              fontSize: 11,
+              color: "#737373",
+              mt: 1.5,
+            }}
+          >
+            {item.subtitle}
+          </Typography>
+        </CardContent>
+      </Card>
+    );
+  };
+
+  // ---------------- UI ----------------
+
   return (
-    <Box sx={{ bgcolor: "#F8FAFC", minHeight: "100vh", py: 3 }}>
+    <Box
+      sx={{
+        minHeight: "100vh",
+        backgroundColor: "#FAFAFA",
+        py: 3,
+      }}
+    >
       <Container maxWidth="xl">
+        {/* HEADER */}
 
-        {/* PAGE HEADER */}
-
-        <Box sx={{ mb: 4 }}>
+        <Box sx={{ mb: 3.5 }}>
           <Typography
             variant="h4"
-            sx={{ fontWeight: 700, color: "#292524", mb: 0.5 }}
+            sx={{
+              fontWeight: 700,
+              color: "#171717",
+              // fontFamily: "Fredoka",
+              mb: 0.7,
+            }}
           >
             Dashboard
           </Typography>
 
-          <Typography sx={{ color: "#78716C", fontSize: 14 }}>
-            Welcome back! Here's what's happening with CareConnect.
+          <Typography
+            sx={{
+              fontSize: 14,
+              color: "#737373",
+            }}
+          >
+            Welcome back! Here's an overview of your CareConnect activities and updates.
           </Typography>
         </Box>
 
-        {/* STATISTICS CARDS */}
+        {/* MAIN SUMMARY */}
 
-        <Grid container spacing={2.5} sx={{ mb: 4 }}>
-          {stats.map((item) => {
-            const Icon = item.icon;
+        <Box sx={{ mb: 4 }}>
+          <Typography
+            sx={{
+              fontSize: 17,
+              fontWeight: 700,
+              color: "#262626",
+              mb: 2,
+            }}
+          >
+            Overall Summary
+          </Typography>
 
-            return (
-              <Grid size={{ xs: 12, sm: 6, lg: 3 }} key={item.title}>
-                <Card
-                  elevation={0}
-                  sx={{
-                    border: "1px solid #E7E5E4",
-                    borderRadius: 3,
-                    height: "100%",
-                  }}
-                >
-                  <CardContent sx={{ p: 2.5 }}>
-                    <Stack
-                      sx={{direction:"row",
-                      justifyContent:"space-between",
-                      alignItems:"center"}}
-                    >
-                      <Box>
-                        <Typography
-                          sx={{ color: "#78716C", fontSize: 14, mb: 1 }}
-                        >
-                          {item.title}
-                        </Typography>
-
-                        <Typography
-                          variant="h5"
-                          sx={{
-                            fontWeight: 700,
-                            color: "#292524",
-                            mb: 0.5,
-                          }}
-                        >
-                          {item.value}
-                        </Typography>
-
-                        <Typography sx={{ fontSize: 12, color: "#A8A29E" }}>
-                          {item.subtitle}
-                        </Typography>
-                      </Box>
-
-                      <Box
-                        sx={{
-                          width: 48,
-                          height: 48,
-                          borderRadius: 2,
-                          bgcolor: item.background,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                        }}
-                      >
-                        <Icon size={23} color={item.color} />
-                      </Box>
-                    </Stack>
-                  </CardContent>
-                </Card>
+          <Grid container spacing={2.5}>
+            {mainStats.map((item) => (
+              <Grid key={item.title} size={{ xs: 12, sm: 6, lg: 4 }}>
+                <SummaryCard item={item} />
               </Grid>
-            );
-          })}
-        </Grid>
-
-        {/* CAMPAIGN PROGRESS */}
-
-        <Card
-          elevation={0}
-          sx={{
-            border: "1px solid #E7E5E4",
-            borderRadius: 3,
-            mb: 4,
-          }}
-        >
-          <CardContent sx={{ p: 3 }}>
-            <Stack
-             
-              sx={{ mb: 3, direction:"row",
-              justifyContent:"space-between",
-              alignItems:"center" }}
-            >
-              <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                  Campaign Progress
-                </Typography>
-
-                <Typography sx={{ color: "#78716C", fontSize: 13 }}>
-                  Track donations collected for each campaign
-                </Typography>
-              </Box>
-
-              <Megaphone size={22} color="#D97706" />
-            </Stack>
-
-            <Stack spacing={3}>
-              {campaigns.map((campaign) => {
-                const progress = Math.min(
-                  (campaign.raised / campaign.target) * 100,
-                  100
-                );
-
-                return (
-                  <Box key={campaign.id}>
-                    <Stack
-                    
-                      sx={{ mb: 1,  direction:"row",
-                      justifyContent:"space-between",
-                      alignItems:"center" }}
-                    >
-                      <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
-                        {campaign.name}
-                      </Typography>
-
-                      <Typography
-                        sx={{ fontSize: 13, color: "#78716C" }}
-                      >
-                        {Math.round(progress)}%
-                      </Typography>
-                    </Stack>
-
-                    <LinearProgress
-                      variant="determinate"
-                      value={progress}
-                      sx={{
-                        height: 9,
-                        borderRadius: 5,
-                        bgcolor: "#F5F5F4",
-                        "& .MuiLinearProgress-bar": {
-                          borderRadius: 5,
-                          bgcolor: "#D97706",
-                        },
-                      }}
-                    />
-
-                    <Stack
-               
-                      sx={{ mt: 1 ,       direction:"row",
-                      justifyContent:"space-between"}}
-                    >
-                      <Typography sx={{ fontSize: 12, color: "#78716C" }}>
-                        Raised: {formatINR(campaign.raised)}
-                      </Typography>
-
-                      <Typography sx={{ fontSize: 12, color: "#78716C" }}>
-                        Goal: {formatINR(campaign.target)}
-                      </Typography>
-                    </Stack>
-                  </Box>
-                );
-              })}
-            </Stack>
-          </CardContent>
-        </Card>
-
-        {/* VOLUNTEER APPLICATIONS */}
-
-        <Card
-          elevation={0}
-          sx={{
-            border: "1px solid #E7E5E4",
-            borderRadius: 3,
-            mb: 4,
-          }}
-        >
-          <CardContent sx={{ p: 0 }}>
-            <Box
-              sx={{
-                p: 2.5,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                  Recent Volunteer Applications
-                </Typography>
-
-                <Typography sx={{ color: "#78716C", fontSize: 13 }}>
-                  Latest applications received
-                </Typography>
-              </Box>
-
-              <ArrowUpRight size={20} color="#78716C" />
-            </Box>
-
-            <Box sx={{ overflowX: "auto" }}>
-              <Table>
-                <TableHead sx={{ bgcolor: "#FAFAF9" }}>
-                  <TableRow>
-                    <TableCell sx={{ fontWeight: 600 }}>Applicant</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Volunteer Role</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Applied Date</TableCell>
-                    <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                  </TableRow>
-                </TableHead>
-
-                <TableBody>
-                  {volunteerApplications.map((application) => (
-                    <TableRow key={application.id}>
-                      <TableCell>
-                        <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
-                          {application.name}
-                        </Typography>
-
-                        <Typography sx={{ fontSize: 12, color: "#78716C" }}>
-                          {application.email}
-                        </Typography>
-                      </TableCell>
-
-                      <TableCell>{application.role}</TableCell>
-
-                      <TableCell>{application.appliedDate}</TableCell>
-
-                      <TableCell>
-                        <Chip
-                          label={application.status}
-                          color={getStatusColor(application.status)}
-                          size="small"
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </Box>
-          </CardContent>
-        </Card>
-
-        {/* USERS AND DONATIONS */}
-
-        <Grid container spacing={2.5}>
-
-          {/* RECENT USERS */}
-
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Card
-              elevation={0}
-              sx={{
-                border: "1px solid #E7E5E4",
-                borderRadius: 3,
-                height: "100%",
-              }}
-            >
-              <CardContent sx={{ p: 0 }}>
-                <Box sx={{ p: 2.5 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                    Recent Users
-                  </Typography>
-
-                  <Typography sx={{ color: "#78716C", fontSize: 13 }}>
-                    Recently registered users
-                  </Typography>
-                </Box>
-
-                <Box sx={{ overflowX: "auto" }}>
-                  <Table>
-                    <TableHead sx={{ bgcolor: "#FAFAF9" }}>
-                      <TableRow>
-                        <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Email</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                      </TableRow>
-                    </TableHead>
-
-                    <TableBody>
-                      {users.map((user) => (
-                        <TableRow key={user.id}>
-                          <TableCell sx={{ fontWeight: 500 }}>
-                            {user.name}
-                          </TableCell>
-
-                          <TableCell>{user.email}</TableCell>
-
-                          <TableCell>
-                            <Chip
-                              label={user.status}
-                              color={getStatusColor(user.status)}
-                              size="small"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Box>
-              </CardContent>
-            </Card>
+            ))}
           </Grid>
+        </Box>
 
-          {/* RECENT DONATIONS */}
+        {/* SECONDARY SUMMARY */}
 
-          <Grid size={{ xs: 12, lg: 6 }}>
-            <Card
-              elevation={0}
-              sx={{
-                border: "1px solid #E7E5E4",
-                borderRadius: 3,
-                height: "100%",
-              }}
-            >
-              <CardContent sx={{ p: 0 }}>
-                <Box sx={{ p: 2.5 }}>
-                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                    Recent Donations
-                  </Typography>
+        <Box>
+          <Typography
+            sx={{
+              fontSize: 17,
+              fontWeight: 700,
+              color: "#262626",
+              mb: 2,
+            }}
+          >
+            Activity Overview
+          </Typography>
 
-                  <Typography sx={{ color: "#78716C", fontSize: 13 }}>
-                    Latest donation transactions
-                  </Typography>
-                </Box>
-
-                <Box sx={{ overflowX: "auto" }}>
-                  <Table>
-                    <TableHead sx={{ bgcolor: "#FAFAF9" }}>
-                      <TableRow>
-                        <TableCell sx={{ fontWeight: 600 }}>Donor</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Amount</TableCell>
-                        <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                      </TableRow>
-                    </TableHead>
-
-                    <TableBody>
-                      {donations.map((donation) => (
-                        <TableRow key={donation.id}>
-                          <TableCell>
-                            <Typography sx={{ fontWeight: 600, fontSize: 14 }}>
-                              {donation.donorName}
-                            </Typography>
-
-                            <Typography sx={{ fontSize: 12, color: "#78716C" }}>
-                              {donation.date}
-                            </Typography>
-                          </TableCell>
-
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            {formatINR(donation.amount)}
-                          </TableCell>
-
-                          <TableCell>
-                            <Chip
-                              label={donation.paymentStatus}
-                              color={getStatusColor(donation.paymentStatus)}
-                              size="small"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
-                </Box>
-              </CardContent>
-            </Card>
+          <Grid container spacing={2.5}>
+            {secondaryStats.map((item) => (
+              <Grid key={item.title} size={{ xs: 12, sm: 6, lg: 3 }}>
+                <SmallSummaryCard item={item} />
+              </Grid>
+            ))}
           </Grid>
-        </Grid>
-
+        </Box>
       </Container>
     </Box>
   );
 };
 
 export default Dashboard;
-
-
-
-
-// const Dashboard = () => {
-//   return (
-//     <div>Dashboard</div>
-//   )
-// }
-
-// export default Dashboard

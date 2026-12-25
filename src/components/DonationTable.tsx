@@ -1,0 +1,689 @@
+
+import { useEffect, useState } from "react";
+
+import {
+  Box,
+  Button,
+  Card,
+  Chip,
+  CircularProgress,
+  Container,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  IconButton,
+  InputAdornment,
+  MenuItem,
+  Paper,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+
+import {
+  Search,
+  Eye,
+  Trash2,
+  Repeat,
+  UserRound,
+  IndianRupee,
+  HandCoins,
+} from "lucide-react";
+
+import { toast } from "sonner";
+
+import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
+
+import {
+  getDonationRecordsThunk,
+  deleteDonationThunk,
+  setDonationFirstPage,
+  setDonationLimit,
+  setDonationNext,
+  setDonationPrev,
+} from "../store/slice/donationCrud.slice";
+
+import type {
+  DonationItem,
+} from "../types/interface/donation.Interface";
+
+const DonationTable = () => {
+  const dispatch = useAppDispatch();
+
+  const [search, setSearch] = useState("");
+
+  // Selected Donation Record
+  const [selectedRecord, setSelectedRecord] =
+    useState<DonationItem | null>(null);
+
+  // Dialog States
+  const [viewOpen, setViewOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const {
+    isLoading,
+    isError,
+    donationRecords,
+    pagination,
+  } = useAppSelector((state) => state.donationCrud);
+
+  // FETCH DONATION RECORDS
+  useEffect(() => {
+    dispatch(
+      getDonationRecordsThunk({
+        page: pagination.page,
+        limit: pagination.limit,
+        search,
+      }),
+    );
+  }, [dispatch, pagination.page, pagination.limit, search]);
+
+  // VIEW DONATION DETAILS
+  const handleView = (record: DonationItem) => {
+    setSelectedRecord(record);
+    setViewOpen(true);
+  };
+
+  // CLOSE VIEW DIALOG
+  const handleCloseView = () => {
+    setViewOpen(false);
+    setSelectedRecord(null);
+  };
+
+  // OPEN DELETE DIALOG
+  const handleOpenDelete = (record: DonationItem) => {
+    setSelectedRecord(record);
+    setDeleteOpen(true);
+  };
+
+  // CLOSE DELETE DIALOG
+  const handleCloseDelete = () => {
+    setDeleteOpen(false);
+    setSelectedRecord(null);
+  };
+
+  // DELETE DONATION
+  const handleDelete = async () => {
+    if (!selectedRecord) return;
+
+    try {
+      await dispatch(
+        deleteDonationThunk(selectedRecord.$id),
+      ).unwrap();
+
+      toast.success("Donation record deleted successfully!");
+
+      handleCloseDelete();
+    } catch (error) {
+      toast.error(
+        typeof error === "string"
+          ? error
+          : "Failed to delete donation record",
+      );
+    }
+  };
+
+  // FORMAT DATE
+  const formatDate = (date: string) => {
+    return new Date(date).toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
+  return (
+    <Container maxWidth="xl">
+
+      {/* HEADER */}
+
+      <Box sx={{ mb: 3 }}>
+        <Typography variant="h5">
+          Donation Records
+        </Typography>
+
+        <Typography variant="body2" color="text.secondary">
+          View and manage donations received from CareConnect supporters.
+        </Typography>
+      </Box>
+
+      {/* SUMMARY CARDS */}
+<Box
+  sx={{
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "1fr",
+      sm: "repeat(2, 1fr)",
+      lg: "repeat(4, 1fr)",
+    },
+    gap: 2,
+    mb: 3,
+  }}
+>
+  {[
+    {
+      title: "Total Donations",
+      value: pagination.totalItems,
+      icon: <HandCoins size={22} />,
+      gradient: "linear-gradient(135deg, #FFF8E7 0%, #F5DFA8 100%)",
+      color: "#9A6700",
+      caption: "Matching records",
+    },
+    {
+      title: "Total Amount",
+      value: `₹${donationRecords
+        .reduce((total, item) => total + Number(item.amount || 0), 0)
+        .toLocaleString("en-IN")}`,
+      icon: <IndianRupee size={22} />,
+      gradient: "linear-gradient(135deg, #F0FDF4 0%, #BBF7D0 100%)",
+      color: "#15803D",
+      caption: "Current page",
+    },
+    {
+      title: "Anonymous Donations",
+      value: donationRecords.filter((item) => item.isAnonymous).length,
+      icon: <UserRound size={22} />,
+      gradient: "linear-gradient(135deg, #EFF6FF 0%, #BFDBFE 100%)",
+      color: "#2563EB",
+      caption: "Current page",
+    },
+    {
+      title: "Monthly Donations",
+      value: donationRecords.filter(
+        (item) => item.frequency === "monthly",
+      ).length,
+      icon: <Repeat size={22} />,
+      gradient: "linear-gradient(135deg, #FFF1F2 0%, #FECDD3 100%)",
+      color: "#BE123C",
+      caption: "Current page",
+    },
+  ].map((item) => (
+    <Card
+      key={item.title}
+      elevation={0}
+      sx={{
+        p: 2.5,
+        borderRadius: 3,
+        background: item.gradient,
+        boxShadow: "none",
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
+        <Typography
+          variant="body2"
+          sx={{ fontWeight: 600, color: "#444" }}
+        >
+          {item.title}
+        </Typography>
+
+        <Box sx={{ color: item.color }}>
+          {item.icon}
+        </Box>
+      </Box>
+
+      <Typography
+        variant="h4"
+        sx={{
+          fontWeight: 700,
+          color: "#171717",
+          wordBreak: "break-word",
+        }}
+      >
+        {item.value}
+      </Typography>
+
+      <Typography variant="caption" sx={{ color: "#666" }}>
+        {item.caption}
+      </Typography>
+    </Card>
+  ))}
+</Box>
+
+      {/* SEARCH */}
+
+      <Card
+        elevation={0}
+        sx={{
+          p: 2,
+          mb: 3,
+          border: "1px solid #E7E5E4",
+          borderRadius: 2,
+          bgcolor: "#FFFFFF",
+        }}
+      >
+        <TextField
+          fullWidth
+          size="small"
+          placeholder="Search by donor name..."
+          value={search}
+          onChange={(event) => {
+            setSearch(event.target.value);
+            dispatch(setDonationFirstPage());
+          }}
+          sx={{
+            "& .MuiOutlinedInput-root": {
+              borderRadius: 2,
+              bgcolor: "#FFFFFF",
+              "& fieldset": {
+                borderColor: "#E7E5E4",
+              },
+              "&:hover fieldset": {
+                borderColor: "#D6D3D1",
+              },
+              "&.Mui-focused fieldset": {
+                borderColor: "#D97706",
+              },
+            },
+          }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search size={18} color="#78716C" />
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+      </Card>
+
+      {/* DONATION TABLE */}
+
+      <TableContainer
+        component={Paper}
+        elevation={0}
+        sx={{
+          border: 1,
+          borderColor: "divider",
+          borderRadius: 3,
+          overflowX: "auto",
+        }}
+      >
+        <Table sx={{ minWidth: 1250 }}>
+
+          <TableHead>
+            <TableRow sx={{ bgcolor: "action.hover" }}>
+              {[
+                "Donor Name",
+                "Email",
+                "Phone",
+                "Amount",
+                "Frequency",
+                "Anonymous",
+                "Donation Status",
+                "Donation Date",
+                "Actions",
+              ].map((heading) => (
+                <TableCell
+                  key={heading}
+                  sx={{ fontWeight: 700 }}
+                >
+                  {heading}
+                </TableCell>
+              ))}
+            </TableRow>
+          </TableHead>
+
+          <TableBody>
+            {isLoading ? (
+              <TableRow>
+                <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                  <CircularProgress size={28} />
+                </TableCell>
+              </TableRow>
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                  <Typography color="error">
+                    {isError}
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            ) : donationRecords.length > 0 ? (
+              donationRecords.map((record) => (
+                <TableRow key={record.$id} hover>
+
+                  <TableCell>
+                    {record.donorName}
+                  </TableCell>
+
+                  <TableCell>
+                    {record.email}
+                  </TableCell>
+
+                  <TableCell>
+                    {record.phone}
+                  </TableCell>
+
+                  <TableCell>
+                    ₹{Number(record.amount).toLocaleString("en-IN")}
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip
+                      size="small"
+                      label={record.frequency}
+                      variant="outlined"
+                      sx={{ textTransform: "capitalize" }}
+                    />
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip
+                      size="small"
+                      label={record.isAnonymous ? "Yes" : "No"}
+                      color={record.isAnonymous ? "warning" : "default"}
+                    />
+                  </TableCell>
+
+                  <TableCell>
+                    <Chip
+                      size="small"
+                      label="Success"
+                      color="success"
+                    />
+                  </TableCell>
+
+                  <TableCell>
+                    {formatDate(record.$createdAt)}
+                  </TableCell>
+
+                  {/* ACTIONS */}
+
+                  <TableCell>
+                    <Box sx={{ display: "flex", gap: 0.5 }}>
+
+                      <Tooltip title="View Details">
+                        <IconButton
+                          color="primary"
+                          size="small"
+                          onClick={() => handleView(record)}
+                        >
+                          <Eye size={18} />
+                        </IconButton>
+                      </Tooltip>
+
+                      <Tooltip title="Delete Donation">
+                        <IconButton
+                          color="error"
+                          size="small"
+                          onClick={() => handleOpenDelete(record)}
+                        >
+                          <Trash2 size={18} />
+                        </IconButton>
+                      </Tooltip>
+
+                    </Box>
+                  </TableCell>
+
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={9} align="center" sx={{ py: 4 }}>
+                  <Typography color="text.secondary">
+                    No donation records found.
+                  </Typography>
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+
+        </Table>
+      </TableContainer>
+
+      {/* PAGINATION */}
+
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mt: 2,
+          gap: 2,
+          flexWrap: "wrap",
+        }}
+      >
+        <Select
+          size="small"
+          value={pagination.limit}
+          onChange={(event) =>
+            dispatch(setDonationLimit(Number(event.target.value)))
+          }
+        >
+          <MenuItem value={5}>5</MenuItem>
+          <MenuItem value={10}>10</MenuItem>
+          <MenuItem value={15}>15</MenuItem>
+          <MenuItem value={20}>20</MenuItem>
+        </Select>
+
+        <Typography variant="body2" color="text.secondary">
+          {pagination.page} of {pagination.totalPages} | Result:{" "}
+          {pagination.totalItems}
+        </Typography>
+
+        <Box sx={{ display: "flex", gap: 1 }}>
+          <Button
+            variant="outlined"
+            disabled={pagination.page <= 1 || isLoading}
+            onClick={() => dispatch(setDonationPrev())}
+            sx={{ textTransform: "none" }}
+          >
+            Prev
+          </Button>
+
+          <Button
+            variant="outlined"
+            disabled={
+              pagination.page >= pagination.totalPages || isLoading
+            }
+            onClick={() => dispatch(setDonationNext())}
+            sx={{ textTransform: "none" }}
+          >
+            Next
+          </Button>
+        </Box>
+      </Box>
+
+      {/* VIEW DETAILS DIALOG */}
+
+      <Dialog
+        open={viewOpen}
+        onClose={handleCloseView}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>
+          Donation Details
+        </DialogTitle>
+
+        <DialogContent dividers>
+          {selectedRecord && (
+            <Box sx={{ display: "grid", gap: 2 }}>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Donor Name
+                </Typography>
+                <Typography sx={{ fontWeight: 600 }}>
+                  {selectedRecord.donorName}
+                </Typography>
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Email
+                </Typography>
+                <Typography>
+                  {selectedRecord.email}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Phone
+                </Typography>
+                <Typography>
+                  {selectedRecord.phone}
+                </Typography>
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Donation Amount
+                </Typography>
+                <Typography sx={{ fontWeight: 600 }}>
+                  ₹{Number(selectedRecord.amount).toLocaleString("en-IN")}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Frequency
+                </Typography>
+                <Typography sx={{ textTransform: "capitalize" }}>
+                  {selectedRecord.frequency}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Anonymous Donation
+                </Typography>
+                <Typography>
+                  {selectedRecord.isAnonymous ? "Yes" : "No"}
+                </Typography>
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Address
+                </Typography>
+                <Typography>
+                  {selectedRecord.city}, {selectedRecord.state},{" "}
+                  {selectedRecord.pincode}, {selectedRecord.country}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  PAN Number
+                </Typography>
+                <Typography>
+                  {selectedRecord.panNumber || "Not provided"}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Donation Status
+                </Typography>
+                <Box sx={{ mt: 0.5 }}>
+                  <Chip
+                    size="small"
+                    label="Success"
+                    color="success"
+                  />
+                </Box>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Donation Date
+                </Typography>
+                <Typography>
+                  {new Date(selectedRecord.$createdAt).toLocaleString("en-IN")}
+                </Typography>
+              </Box>
+
+              <Box>
+                <Typography variant="caption" color="text.secondary">
+                  Donation Reference ID
+                </Typography>
+                <Typography
+                  variant="body2"
+                  sx={{ wordBreak: "break-all" }}
+                >
+                  {selectedRecord.$id}
+                </Typography>
+              </Box>
+
+            </Box>
+          )}
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={handleCloseView}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* DELETE CONFIRMATION DIALOG */}
+
+      <Dialog
+        open={deleteOpen}
+        onClose={handleCloseDelete}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>
+          Delete Donation Record?
+        </DialogTitle>
+
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            Are you sure you want to delete the donation record of{" "}
+            <strong>{selectedRecord?.donorName}</strong>?
+
+            This action cannot be undone.
+          </Typography>
+        </DialogContent>
+
+        <DialogActions>
+          <Button
+            onClick={handleCloseDelete}
+            disabled={isLoading}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDelete}
+            disabled={isLoading || !selectedRecord}
+            sx={{ textTransform: "none" }}
+          >
+            {isLoading ? "Deleting..." : "Delete"}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+    </Container>
+  );
+};
+
+export default DonationTable;

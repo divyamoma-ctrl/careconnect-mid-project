@@ -1,320 +1,4 @@
 
-// import { useEffect, useState } from "react";
-
-// import {
-//   Box,
-//   Card,
-//   Chip,
-//   CircularProgress,
-//   Container,
-//   InputAdornment,
-//   MenuItem,
-//   Paper,
-//   Select,
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableContainer,
-//   TableHead,
-//   TableRow,
-//   TextField,
-//   Typography,
-//   Button,
-// } from "@mui/material";
-
-// import { Search } from "lucide-react";
-
-// import { useAppDispatch, useAppSelector } from "../hooks/useRedux";
-
-// import {
-//   getCampaignSupportRecordsThunk,
-//   setFirstPage,
-//   setLimit,
-//   setNext,
-//   setPrev,
-// } from "../store/slice/campaignSupport.slice";
-
-// import { getCampaignsThunk } from "../store/slice/campaignCrud.slice";
-// import type { CampaignSupport } from "../types/interface/campaignSupport.Interface";
-
-
-
-// const CampaignSupportTable = () => {
-//   const dispatch = useAppDispatch();
-
-//   const [search, setSearch] = useState("");
-
-//   const {
-//     isLoading,
-//     isError,
-//     campaignSupportRecords,
-//     pagination,
-//   } = useAppSelector((state) => state.campaignSupport);
-
-//   const { campaigns } = useAppSelector(
-//     (state) => state.campaignCrud,
-//   );
-
-//   // Fetch Campaign Support Records
-//   useEffect(() => {
-//     dispatch(
-//       getCampaignSupportRecordsThunk({
-//         page: pagination.page,
-//         limit: pagination.limit,
-//         search: search,
-//       }),
-//     );
-//   }, [dispatch, pagination.page, pagination.limit, search]);
-
-//   // Fetch Campaigns for Campaign Title
-//   useEffect(() => {
-//     dispatch(
-//       getCampaignsThunk({
-//         page: 1,
-//         limit: 100,
-//       }),
-//     );
-//   }, [dispatch]);
-
-//   return (
-//     <Container maxWidth="xl">
-
-//       {/* Header */}
-//       <Box sx={{ mb: 3 }}>
-//         <Typography variant="h5">
-//           Campaign Support Records
-//         </Typography>
-
-//         <Typography variant="body2" color="text.secondary">
-//           View all users who have supported campaigns.
-//         </Typography>
-//       </Box>
-
-//       {/* Search */}
-//       <Card
-//         elevation={0}
-//         sx={{
-//           p: 2,
-//           mb: 3,
-//           border: "1px solid #E7E5E4",
-//           borderRadius: 2,
-//           bgcolor: "#FFFFFF",
-//         }}
-//       >
-//         <TextField
-//           fullWidth
-//           size="small"
-//           placeholder="Search by donor name..."
-//           value={search}
-//           onChange={(event) => {
-//             setSearch(event.target.value);
-//             dispatch(setFirstPage());
-//           }}
-//           sx={{
-//             "& .MuiOutlinedInput-root": {
-//               borderRadius: 2,
-//               bgcolor: "#FFFFFF",
-//               "& fieldset": {
-//                 borderColor: "#E7E5E4",
-//               },
-//               "&:hover fieldset": {
-//                 borderColor: "#D6D3D1",
-//               },
-//               "&.Mui-focused fieldset": {
-//                 borderColor: "#D97706",
-//               },
-//             },
-//           }}
-//           slotProps={{
-//             input: {
-//               startAdornment: (
-//                 <InputAdornment position="start">
-//                   <Search size={18} color="#78716C" />
-//                 </InputAdornment>
-//               ),
-//             },
-//           }}
-//         />
-//       </Card>
-
-//       {/* Table */}
-//       <TableContainer
-//         component={Paper}
-//         elevation={0}
-//         sx={{
-//           border: 1,
-//           borderColor: "divider",
-//           borderRadius: 3,
-//           overflowX: "auto",
-//         }}
-//       >
-//         <Table sx={{ minWidth: 1200 }}>
-
-//           <TableHead>
-//             <TableRow sx={{ bgcolor: "action.hover" }}>
-//               {[
-//                 "Donor Name",
-//                 "Email",
-//                 "Phone",
-//                 "Campaign",
-//                 "Amount",
-//                 "Message",
-//                 "Payment Status",
-//                 "Support Date",
-//               ].map((heading) => (
-//                 <TableCell key={heading} sx={{ fontWeight: 700 }}>
-//                   {heading}
-//                 </TableCell>
-//               ))}
-//             </TableRow>
-//           </TableHead>
-
-//           <TableBody>
-//             {isLoading ? (
-//               <TableRow>
-//                 <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-//                   <CircularProgress size={28} />
-//                 </TableCell>
-//               </TableRow>
-//             ) : isError ? (
-//               <TableRow>
-//                 <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-//                   <Typography color="error">
-//                     {isError}
-//                   </Typography>
-//                 </TableCell>
-//               </TableRow>
-//             ) : campaignSupportRecords.length > 0 ? (
-//               campaignSupportRecords.map(
-//                 (record: CampaignSupport) => {
-
-//                   const campaign = campaigns.find(
-//                     (item) => item.$id === record.campaignId,
-//                   );
-
-//                   return (
-//                     <TableRow key={record.$id} hover>
-
-//                       <TableCell>
-//                         {record.donorName}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         {record.email}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         {record.phone}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         {campaign?.title || "Campaign not found"}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         ₹{record.amount.toLocaleString("en-IN")}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         {record.message || "No message"}
-//                       </TableCell>
-
-//                       <TableCell>
-//                         <Chip
-//                           size="small"
-//                           label={record.paymentStatus}
-//                           color={
-//                             record.paymentStatus === "success"
-//                               ? "success"
-//                               : record.paymentStatus === "pending"
-//                                 ? "warning"
-//                                 : "error"
-//                           }
-//                           sx={{ textTransform: "capitalize" }}
-//                         />
-//                       </TableCell>
-
-//                       <TableCell>
-//                         {new Date(
-//                           record.$createdAt,
-//                         ).toLocaleDateString("en-IN")}
-//                       </TableCell>
-
-//                     </TableRow>
-//                   );
-//                 }
-//               )
-//             ) : (
-//               <TableRow>
-//                 <TableCell colSpan={8} align="center" sx={{ py: 4 }}>
-//                   <Typography color="text.secondary">
-//                     No campaign support records found.
-//                   </Typography>
-//                 </TableCell>
-//               </TableRow>
-//             )}
-//           </TableBody>
-
-//         </Table>
-//       </TableContainer>
-
-//       {/* Pagination */}
-//       <Box
-//         sx={{
-//           display: "flex",
-//           justifyContent: "space-between",
-//           alignItems: "center",
-//           mt: 2,
-//           gap: 2,
-//           flexWrap: "wrap",
-//         }}
-//       >
-//         <Select
-//           size="small"
-//           value={pagination.limit}
-//           onChange={(event) =>
-//             dispatch(setLimit(Number(event.target.value)))
-//           }
-//         >
-//           <MenuItem value={5}>5</MenuItem>
-//           <MenuItem value={10}>10</MenuItem>
-//           <MenuItem value={15}>15</MenuItem>
-//           <MenuItem value={20}>20</MenuItem>
-//         </Select>
-
-//         <Typography variant="body2" color="text.secondary">
-//           {pagination.page} of {pagination.totalPages} | Result:{" "}
-//           {pagination.totalItems}
-//         </Typography>
-
-//         <Box sx={{ display: "flex", gap: 1 }}>
-//           <Button
-//             variant="outlined"
-//             disabled={pagination.page <= 1 || isLoading}
-//             onClick={() => dispatch(setPrev())}
-//             sx={{ textTransform: "none" }}
-//           >
-//             Prev
-//           </Button>
-
-//           <Button
-//             variant="outlined"
-//             disabled={
-//               pagination.page >= pagination.totalPages || isLoading
-//             }
-//             onClick={() => dispatch(setNext())}
-//             sx={{ textTransform: "none" }}
-//           >
-//             Next
-//           </Button>
-//         </Box>
-//       </Box>
-
-//     </Container>
-//   );
-// };
-
-// export default CampaignSupportTable;
 
 
 
@@ -355,6 +39,10 @@ import {
   Eye,
   RefreshCw,
   Trash2,
+  Clock,
+  CheckCircle2,
+  FileText,
+  XCircle,
 } from "lucide-react";
 
 import { toast } from "sonner";
@@ -445,30 +133,38 @@ const CampaignSupportTable = () => {
     setStatusOpen(true);
   };
 
-  // UPDATE PAYMENT STATUS
-  const handleUpdateStatus = async () => {
-    if (!selectedRecord) return;
+// UPDATE PAYMENT STATUS
+const handleUpdateStatus = async () => {
+  if (!selectedRecord) return;
 
-    try {
-      await dispatch(
-        updateCampaignSupportStatusThunk({
-          id: selectedRecord.$id,
-          paymentStatus: updatedStatus,
-        }),
-      ).unwrap();
+  try {
+    await dispatch(
+      updateCampaignSupportStatusThunk({
+        id: selectedRecord.$id,
+        paymentStatus: updatedStatus,
+      }),
+    ).unwrap();
 
-      toast.success("Payment status updated successfully!");
+    // Fetch updated campaign raised amount
+    await dispatch(
+      getCampaignsThunk({
+        page: 1,
+        limit: 100,
+      }),
+    ).unwrap();
 
-      setStatusOpen(false);
-      setSelectedRecord(null);
-    } catch (error) {
-      toast.error(
-        typeof error === "string"
-          ? error
-          : "Failed to update payment status",
-      );
-    }
-  };
+    toast.success("Payment status updated successfully!");
+
+    setStatusOpen(false);
+    setSelectedRecord(null);
+  } catch (error) {
+    toast.error(
+      typeof error === "string"
+        ? error
+        : "Failed to update payment status",
+    );
+  }
+};
 
   // OPEN DELETE DIALOG
   const handleOpenDelete = (record: CampaignSupport) => {
@@ -476,27 +172,35 @@ const CampaignSupportTable = () => {
     setDeleteOpen(true);
   };
 
-  // DELETE RECORD
-  const handleDelete = async () => {
-    if (!selectedRecord) return;
+ // DELETE RECORD
+const handleDelete = async () => {
+  if (!selectedRecord) return;
 
-    try {
-      await dispatch(
-        deleteCampaignSupportThunk(selectedRecord.$id),
-      ).unwrap();
+  try {
+    await dispatch(
+      deleteCampaignSupportThunk(selectedRecord.$id),
+    ).unwrap();
 
-      toast.success("Campaign support record deleted successfully!");
+    // Refresh campaign raised amount
+    await dispatch(
+      getCampaignsThunk({
+        page: 1,
+        limit: 100,
+      }),
+    ).unwrap();
 
-      setDeleteOpen(false);
-      setSelectedRecord(null);
-    } catch (error) {
-      toast.error(
-        typeof error === "string"
-          ? error
-          : "Failed to delete campaign support record",
-      );
-    }
-  };
+    toast.success("Campaign support record deleted successfully!");
+
+    setDeleteOpen(false);
+    setSelectedRecord(null);
+  } catch (error) {
+    toast.error(
+      typeof error === "string"
+        ? error
+        : "Failed to delete campaign support record",
+    );
+  }
+};
 
   return (
     <Container maxWidth="xl">
@@ -511,6 +215,103 @@ const CampaignSupportTable = () => {
           View and manage users who have supported campaigns.
         </Typography>
       </Box>
+
+      {/* SUMMARY CARDS */}
+<Box
+  sx={{
+    display: "grid",
+    gridTemplateColumns: {
+      xs: "1fr",
+      sm: "repeat(2, 1fr)",
+      lg: "repeat(4, 1fr)",
+    },
+    gap: 2,
+    mb: 3,
+  }}
+>
+  {[
+    {
+      title: "Total Support Records",
+      value: pagination.totalItems,
+      icon: <FileText size={22} />,
+      gradient: "linear-gradient(135deg, #FFF8E7 0%, #F5DFA8 100%)",
+      color: "#9A6700",
+      caption: "Matching records",
+    },
+    {
+      title: "Successful Payments",
+      value: campaignSupportRecords.filter(
+        (item) => item.paymentStatus === "success",
+      ).length,
+      icon: <CheckCircle2 size={22} />,
+      gradient: "linear-gradient(135deg, #F0FDF4 0%, #BBF7D0 100%)",
+      color: "#15803D",
+      caption: "Current page",
+    },
+    {
+      title: "Pending Payments",
+      value: campaignSupportRecords.filter(
+        (item) => item.paymentStatus === "pending",
+      ).length,
+      icon: <Clock size={22} />,
+      gradient: "linear-gradient(135deg, #FEFCE8 0%, #FDE68A 100%)",
+      color: "#A16207",
+      caption: "Current page",
+    },
+    {
+      title: "Failed Payments",
+      value: campaignSupportRecords.filter(
+        (item) => item.paymentStatus === "failed",
+      ).length,
+      icon: <XCircle size={22} />,
+      gradient: "linear-gradient(135deg, #FFF1F2 0%, #FECDD3 100%)",
+      color: "#BE123C",
+      caption: "Current page",
+    },
+  ].map((item) => (
+    <Card
+      key={item.title}
+      elevation={0}
+      sx={{
+        p: 2.5,
+        borderRadius: 3,
+        background: item.gradient,
+        boxShadow: "none",
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          mb: 2,
+        }}
+      >
+        <Typography
+          variant="body2"
+          sx={{ fontWeight: 600, color: "#444" }}
+        >
+          {item.title}
+        </Typography>
+
+        <Box sx={{ color: item.color }}>
+          {item.icon}
+        </Box>
+      </Box>
+
+      <Typography
+        variant="h4"
+        sx={{ fontWeight: 700, color: "#171717" }}
+      >
+        {item.value}
+      </Typography>
+
+      <Typography variant="caption" sx={{ color: "#666" }}>
+        {item.caption}
+      </Typography>
+    </Card>
+  ))}
+</Box>
 
       {/* SEARCH */}
       <Card

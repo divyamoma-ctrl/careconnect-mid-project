@@ -40,8 +40,6 @@
 
 
 
-
-
 import TextField from "@mui/material/TextField";
 import type { UseFormRegisterReturn } from "react-hook-form";
 
@@ -78,12 +76,13 @@ const DynamicInput = ({
         fullWidth
         size="small"
         multiline={multiline}
+        margin="normal"
         rows={rows}
-         slotProps={{
-    inputLabel: {
-      shrink: true,
-    },
-  }}
+        slotProps={{
+          inputLabel: {
+            shrink: true,
+          },
+        }}
       />
     </div>
   );

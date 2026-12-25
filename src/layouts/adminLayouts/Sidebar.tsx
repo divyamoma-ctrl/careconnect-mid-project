@@ -1,5 +1,3 @@
-
-
 // import {
 //   Drawer,
 //   Box,
@@ -13,12 +11,15 @@
 // import {
 //   LayoutDashboard,
 //   Users,
-//   HeartHandshake,
+//   BriefcaseBusiness,
 //   HandHeart,
 //   Megaphone,
-//   Settings,
+//   // Settings,
 //   LogOut,
-//   IndianRupee,
+//   ClipboardList,
+//   Globe,
+//   LifeBuoy,
+//   HandCoins,
 // } from "lucide-react";
 
 // import { NavLink } from "react-router-dom";
@@ -32,29 +33,143 @@
 // }
 
 // const SideBar = ({ open, onClose }: SideBarProps) => {
+//   const dispatch = useAppDispatch();
 
+//   const { role } = useAppSelector((state) => state.auth);
 
-//     const dispatch = useAppDispatch();
-  
-//     const { isAuthenticate, role } = useAppSelector((state) => state.auth);
+//   // Role-based menu items
+//   const menuItems = {
+//     // admin: [
+//     //   {
+//     //     title: "Dashboard",
+//     //     path: "/admin/dashboard",
+//     //     icon: LayoutDashboard,
+//     //   },
+//     //   {
+//     //     title: "Users",
+//     //     path: "/admin/users",
+//     //     icon: Users,
+//     //   },
+//     //   {
+//     //     title: "Volunteers",
+//     //     path: "/admin/volunteers",
+//     //     icon: HandHeart,
+//     //   },
+//     //   {
+//     //     title: "Campaigns",
+//     //     path: "/admin/campaigns",
+//     //     icon: Megaphone,
+//     //   },
+//     // ],
 
+//     admin: [
+//       {
+//         title: "Dashboard",
+//         path: "/admin/dashboard",
+//         icon: LayoutDashboard,
+//       },
+//       {
+//         title: "Users",
+//         path: "/admin/users",
+//         icon: Users,
+//       },
+//       {
+//         title: "Volunteers",
+//         path: "/admin/volunteers",
+//         icon: HandHeart,
+//       },
+//       {
+//         title: "Manage Opportunities",
+//         path: "/admin/opportunities",
+//         icon: BriefcaseBusiness,
+//       },
+//       {
+//         title: "Campaigns",
+//         path: "/admin/campaigns",
+//         icon: Megaphone,
+//       },
+//       {
+//         title: "Campaign Support Record",
+//         path: "/admin/campaign-support-record",
+//         icon: ClipboardList,
+//       },
+//       {
+//         title: "Donations",
+//         path: "/admin/donations",
+//         icon: HandCoins,
+//       },
+//       {
+//         title: "Support Requests",
+//         path: "/admin/support-requests",
+//         icon: LifeBuoy,
+//       },
+//     ],
 
-  
-//     console.log("Isauth", role, isAuthenticate);
+//     program_coordinator: [
+//       {
+//         title: "Dashboard",
+//         path: "/admin/dashboard",
+//         icon: LayoutDashboard,
+//       },
+//       {
+//         title: "Volunteer Applications",
+//         path: "/admin/volunteers",
+//         icon: HandHeart,
+//       },
+//       {
+//         title: "Manage Opportunities",
+//         path: "/admin/opportunities",
+//         icon: BriefcaseBusiness,
+//       },
+//       {
+//         title: "Campaigns",
+//         path: "/admin/campaigns",
+//         icon: Megaphone,
+//       },
+//       {
+//         title: "Campaign Support Record",
+//         path: "/admin/campaign-support-record",
+//         icon: ClipboardList,
+//       },
+//     ],
 
-//     // Logout User
+//     volunteer: [
+//       {
+//         title: "Dashboard",
+//         path: "/admin/dashboard",
+//         icon: LayoutDashboard,
+//       },
+//     ],
+
+//     user: [
+//       {
+//         title: "Dashboard",
+//         path: "/user-dashboard",
+//         icon: LayoutDashboard,
+//       },
+//     ],
+//   };
+
+//   const currentMenu =
+//     menuItems[role as keyof typeof menuItems] || menuItems.user;
+
+//   const dashboardTitles = {
+//     admin: "Admin Panel",
+//     program_coordinator: "Program Coordinator",
+//     volunteer: "Volunteer Panel",
+//     user: "User Panel",
+//   };
+
+//   // Logout User
 //   const logout = async () => {
 //     try {
 //       const response = await dispatch(logoutUserThunk()).unwrap();
 
-//       console.log("logout response", response);
-
 //       if (response?.success) {
-//         toast.success(response?.message);
-
-      
+//         toast.success(response.message);
+//         onClose();
 //       } else {
-//         toast.error(response?.message);
+//         toast.error(response?.message || "Logout Failed");
 //       }
 //     } catch (error: any) {
 //       toast.error(
@@ -62,6 +177,7 @@
 //       );
 //     }
 //   };
+
 //   const drawerContent = (
 //     <Box
 //       sx={{
@@ -77,114 +193,67 @@
 //         <Typography variant="h5">CareConnect</Typography>
 
 //         <Typography variant="caption" sx={{ opacity: 0.7 }}>
-//           Admin Panel
+//           {dashboardTitles[role as keyof typeof dashboardTitles] ||
+//             "User Panel"}
 //         </Typography>
 //       </Box>
 
 //       {/* Navigation Links */}
 //       <List sx={{ px: 2 }}>
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/dashboard"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <LayoutDashboard size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Dashboard"
-//             slotProps={{ primary: { sx: { fontWeight: 500 } } }}
-//           />
-//         </ListItemButton>
+//         {currentMenu.map((item) => {
+//           const Icon = item.icon;
 
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/users"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <Users size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Users"
-//             slotProps={{ primary: { sx: { fontWeight: 500 } } }}
-//           />
-//         </ListItemButton>
+//           return (
+//             <ListItemButton
+//               key={item.title}
+//               component={NavLink}
+//               to={item.path}
+//               onClick={onClose}
+//               end
+//               sx={menuStyle}
+//             >
+//               <ListItemIcon sx={iconStyle}>
+//                 <Icon size={20} />
+//               </ListItemIcon>
 
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/volunteers"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <HandHeart size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Volunteers"
-//             slotProps={{ primary: { sx: { fontWeight: 500 } } }}
-//           />
-//         </ListItemButton>
-
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/campaigns"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <Megaphone size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Campaigns"
-//             slotProps={{ primary: { sx: { fontWeight: 500 } } }}
-//           />
-//         </ListItemButton>
-
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/donations"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <IndianRupee size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Donations"
-//             slotProps={{
-//               primary: { sx: { fontWeight: 500 } },
-//             }}
-//           />
-//         </ListItemButton>
-
-//         <ListItemButton
-//           component={NavLink}
-//           to="/admin/contacts"
-//           onClick={onClose}
-//           sx={menuStyle}
-//         >
-//           <ListItemIcon sx={iconStyle}>
-//             <HeartHandshake size={20} />
-//           </ListItemIcon>
-//           <ListItemText
-//             primary="Contacts"
-//             slotProps={{ primary: { sx: { fontWeight: 500 } } }}
-//           />
-//         </ListItemButton>
+//               <ListItemText
+//                 primary={item.title}
+//                 slotProps={{
+//                   primary: {
+//                     sx: { fontWeight: 500 },
+//                   },
+//                 }}
+//               />
+//             </ListItemButton>
+//           );
+//         })}
 //       </List>
 
 //       {/* Bottom Menu */}
-//       <Box sx={{ mt: "auto", px: 2, pb: 2 }}>
-//         <ListItemButton sx={menuStyle}>
+//       <Box sx={{ mt: "auto", px: 1, pb: 1 }}>
+//         {/* Back to Website */}
+//         <ListItemButton
+//           component={NavLink}
+//           to="/"
+//           onClick={onClose}
+//           sx={menuStyle}
+//         >
 //           <ListItemIcon sx={iconStyle}>
-//             <Settings size={20} />
+//             <Globe size={20} />
 //           </ListItemIcon>
-//           <ListItemText primary="Settings" />
+
+//           <ListItemText primary="Back to Website" />
 //         </ListItemButton>
 
+//         {/* Settings */}
+//         {/* <ListItemButton sx={menuStyle}>
+//     <ListItemIcon sx={iconStyle}>
+//       <Settings size={20} />
+//     </ListItemIcon>
+//     <ListItemText primary="Settings" />
+//   </ListItemButton> */}
+
+//         {/* Logout */}
 //         <ListItemButton sx={menuStyle} onClick={logout}>
 //           <ListItemIcon sx={iconStyle}>
 //             <LogOut size={20} />
@@ -231,7 +300,7 @@
 //   );
 // };
 
-// // Common styles
+// // Common Styles
 // const menuStyle = {
 //   borderRadius: 2,
 //   mb: 1,
@@ -256,10 +325,6 @@
 
 
 
-
-
-
-
 import {
   Drawer,
   Box,
@@ -268,18 +333,23 @@ import {
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Divider,
+  Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 
 import {
   LayoutDashboard,
   Users,
-
+  BriefcaseBusiness,
   HandHeart,
   Megaphone,
-  Settings,
   LogOut,
-ClipboardList,
+  ClipboardList,
   Globe,
+  LifeBuoy,
+  HandCoins,
+  HeartHandshake,
 } from "lucide-react";
 
 import { NavLink } from "react-router-dom";
@@ -292,75 +362,66 @@ interface SideBarProps {
   onClose: () => void;
 }
 
+// Keep this in sync with AdminWrapper (260px)
+const SIDEBAR_WIDTH = 260;
+
 const SideBar = ({ open, onClose }: SideBarProps) => {
   const dispatch = useAppDispatch();
-
   const { role } = useAppSelector((state) => state.auth);
 
   // Role-based menu items
- const menuItems = {
-  admin: [
-    {
-      title: "Dashboard",
-      path: "/admin/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      title: "Users",
-      path: "/admin/users",
-      icon: Users,
-    },
-    {
-      title: "Volunteers",
-      path: "/admin/volunteers",
-      icon: HandHeart,
-    },
-    {
-      title: "Campaigns",
-      path: "/admin/campaigns",
-      icon: Megaphone,
-    },
-  ],
+  const menuItems = {
+    admin: [
+      { title: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+      { title: "Users", path: "/admin/users", icon: Users },
+      { title: "Volunteers", path: "/admin/volunteers", icon: HandHeart },
+      {
+        title: "Manage Opportunities",
+        path: "/admin/opportunities",
+        icon: BriefcaseBusiness,
+      },
+      { title: "Campaigns", path: "/admin/campaigns", icon: Megaphone },
+      {
+        title: "Campaign Support Record",
+        path: "/admin/campaign-support-record",
+        icon: ClipboardList,
+      },
+      { title: "Donations", path: "/admin/donations", icon: HandCoins },
+      {
+        title: "Support Requests",
+        path: "/admin/support-requests",
+        icon: LifeBuoy,
+      },
+    ],
 
-  program_coordinator: [
-    {
-      title: "Dashboard",
-      path: "/admin/dashboard",
-      icon: LayoutDashboard,
-    },
-    {
-      title: "Volunteers",
-      path: "/admin/volunteers",
-      icon: HandHeart,
-    },
-    {
-      title: "Campaigns",
-      path: "/admin/campaigns",
-      icon: Megaphone,
-    },
-     {
-      title: "Campaign Support Record",
-      path: "/admin/campaign-support-record",
-      icon:  ClipboardList,
-    },
-  ],
+    program_coordinator: [
+      { title: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+      {
+        title: "Volunteer Applications",
+        path: "/admin/volunteers",
+        icon: HandHeart,
+      },
+      {
+        title: "Manage Opportunities",
+        path: "/admin/opportunities",
+        icon: BriefcaseBusiness,
+      },
+      { title: "Campaigns", path: "/admin/campaigns", icon: Megaphone },
+      {
+        title: "Campaign Support Record",
+        path: "/admin/campaign-support-record",
+        icon: ClipboardList,
+      },
+    ],
 
-  volunteer: [
-    {
-      title: "Dashboard",
-      path: "/admin/dashboard",
-      icon: LayoutDashboard,
-    },
-  ],
+    volunteer: [
+      { title: "Dashboard", path: "/admin/dashboard", icon: LayoutDashboard },
+    ],
 
-  user: [
-    {
-      title: "Dashboard",
-      path: "/user-dashboard",
-      icon: LayoutDashboard,
-    },
-  ],
-};
+    user: [
+      { title: "Dashboard", path: "/user-dashboard", icon: LayoutDashboard },
+    ],
+  };
 
   const currentMenu =
     menuItems[role as keyof typeof menuItems] || menuItems.user;
@@ -385,9 +446,7 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
       }
     } catch (error: any) {
       toast.error(
-        typeof error === "string"
-          ? error
-          : error?.message || "Logout Failed"
+        typeof error === "string" ? error : error?.message || "Logout Failed",
       );
     }
   };
@@ -398,89 +457,166 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        bgcolor: "primary.main",
         color: "primary.contrastText",
       }}
     >
       {/* Logo */}
-      <Box sx={{ p: 3 }}>
-        <Typography variant="h5">
-          CareConnect
-        </Typography>
+      <Box
+        sx={{ px: 2.5, py: 3, display: "flex", alignItems: "center", gap: 1.5 }}
+      >
+        <Box
+          sx={{
+            width: 40,
+            height: 40,
+            borderRadius: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            bgcolor: (theme) => alpha(theme.palette.common.white, 0.15),
+            flexShrink: 0,
+          }}
+        >
+          <HeartHandshake size={22} />
+        </Box>
 
-        <Typography variant="caption" sx={{ opacity: 0.7 }}>
-          {dashboardTitles[role as keyof typeof dashboardTitles] || "User Panel"}
-        </Typography>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            variant="h6"
+            noWrap
+            sx={{ fontWeight: 700, lineHeight: 1.2 }}
+          >
+            CareConnect
+          </Typography>
+
+          <Typography
+            variant="caption"
+            noWrap
+            sx={{ opacity: 0.7, display: "block" }}
+          >
+            {dashboardTitles[role as keyof typeof dashboardTitles] ||
+              "User Panel"}
+          </Typography>
+        </Box>
       </Box>
 
-      {/* Navigation Links */}
-      <List sx={{ px: 2 }}>
+      <Divider sx={dividerStyle} />
+
+      {/* Navigation Links (scrollable) */}
+      <List
+        sx={{
+          flex: 1,
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          px: 1.5,
+          py: 2,
+          "&::-webkit-scrollbar": { width: 4 },
+          "&::-webkit-scrollbar-thumb": {
+            bgcolor: (theme) => alpha(theme.palette.common.white, 0.25),
+            borderRadius: 2,
+          },
+        }}
+      >
         {currentMenu.map((item) => {
           const Icon = item.icon;
 
           return (
-            <ListItemButton
+            <Tooltip
               key={item.title}
-              component={NavLink}
-              to={item.path}
-              onClick={onClose}
-              end
-              sx={menuStyle}
+              title={item.title}
+              placement="right"
+              enterDelay={800}
             >
-              <ListItemIcon sx={iconStyle}>
-                <Icon size={20} />
-              </ListItemIcon>
+              <ListItemButton
+                component={NavLink}
+                to={item.path}
+                onClick={onClose}
+                end
+                sx={menuStyle}
+              >
+                <ListItemIcon sx={iconStyle}>
+                  <Icon size={19} />
+                </ListItemIcon>
 
-              <ListItemText
-                primary={item.title}
-                slotProps={{
-                  primary: {
-                    sx: { fontWeight: 500 },
-                  },
-                }}
-              />
-            </ListItemButton>
+                <ListItemText
+                  primary={item.title}
+                  slotProps={{
+                    primary: {
+                      noWrap: true,
+                      sx: { fontWeight: 500, fontSize: 14 },
+                    },
+                  }}
+                  sx={{ m: 0, minWidth: 0 }}
+                />
+              </ListItemButton>
+            </Tooltip>
           );
         })}
       </List>
 
-   {/* Bottom Menu */}
-<Box sx={{ mt: "auto", px: 2, pb: 2 }}>
+      <Divider sx={dividerStyle} />
 
-  {/* Back to Website */}
-  <ListItemButton
-    component={NavLink}
-    to="/"
-    onClick={onClose}
-    sx={menuStyle}
-  >
-    <ListItemIcon sx={iconStyle}>
-      <Globe size={20} />
-    </ListItemIcon>
+      {/* Bottom Menu */}
+      <Box sx={{ px: 1.5, py: 1.5 }}>
+        {/* Back to Website */}
+        <ListItemButton
+          component={NavLink}
+          to="/"
+          onClick={onClose}
+          sx={{ ...menuStyle, "&.active": {} }}
+        >
+          <ListItemIcon sx={iconStyle}>
+            <Globe size={19} />
+          </ListItemIcon>
 
-    <ListItemText primary="Back to Website" />
-  </ListItemButton>
+          <ListItemText
+            primary="Back to Website"
+            slotProps={{
+              primary: { noWrap: true, sx: { fontWeight: 500, fontSize: 14 } },
+            }}
+            sx={{ m: 0 }}
+          />
+        </ListItemButton>
 
-  {/* Settings */}
-  <ListItemButton sx={menuStyle}>
-    <ListItemIcon sx={iconStyle}>
-      <Settings size={20} />
-    </ListItemIcon>
-    <ListItemText primary="Settings" />
-  </ListItemButton>
+        {/* Logout */}
+        <ListItemButton
+          onClick={logout}
+          sx={{
+            ...menuStyle,
+            mb: 0,
+            "&:hover": {
+              bgcolor: (theme) => alpha(theme.palette.error.main, 0.25),
+            },
+          }}
+        >
+          <ListItemIcon sx={iconStyle}>
+            <LogOut size={19} />
+          </ListItemIcon>
 
-  {/* Logout */}
-  <ListItemButton sx={menuStyle} onClick={logout}>
-    <ListItemIcon sx={iconStyle}>
-      <LogOut size={20} />
-    </ListItemIcon>
-    <ListItemText primary="Logout" />
-  </ListItemButton>
-
-</Box>
-    
+          <ListItemText
+            primary="Logout"
+            slotProps={{
+              primary: { noWrap: true, sx: { fontWeight: 500, fontSize: 14 } },
+            }}
+            sx={{ m: 0 }}
+          />
+        </ListItemButton>
+      </Box>
     </Box>
   );
+
+  // Background lives on the paper so there is never any white gap
+  const paperSx = {
+    "& .MuiDrawer-paper": {
+      width: SIDEBAR_WIDTH,
+      border: 0,
+      boxSizing: "border-box",
+      height: "100%",
+      bgcolor: "primary.main",
+      backgroundImage: "none",
+      overflow: "hidden",
+    },
+  };
 
   return (
     <>
@@ -492,24 +628,21 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: "block", md: "none" },
-          "& .MuiDrawer-paper": {
-            width: 260,
-            border: 0,
-          },
+          ...paperSx,
         }}
       >
         {drawerContent}
       </Drawer>
 
-      {/* Desktop Sidebar */}
+      {/* Desktop Sidebar
+          No width / flexShrink on the root: AdminWrapper's <main> already
+          adds ml: 260px, so adding it here would double the offset. */}
       <Drawer
         variant="permanent"
+        open
         sx={{
           display: { xs: "none", md: "block" },
-          "& .MuiDrawer-paper": {
-            width: 260,
-            border: 0,
-          },
+          ...paperSx,
         }}
       >
         {drawerContent}
@@ -520,23 +653,52 @@ const SideBar = ({ open, onClose }: SideBarProps) => {
 
 // Common Styles
 const menuStyle = {
+  position: "relative",
   borderRadius: 2,
-  mb: 1,
+  mb: 0.5,
+  px: 1.5,
+  py: 1,
   color: "inherit",
-
-  "&.active": {
-    bgcolor: "secondary.main",
-    color: "secondary.contrastText",
-  },
+  opacity: 0.85,
+  transition: "all 0.2s ease",
 
   "&:hover": {
-    bgcolor: "action.hover",
+    opacity: 1,
+    bgcolor: (theme: any) => alpha(theme.palette.common.white, 0.1),
+  },
+
+  "&.active": {
+    opacity: 1,
+    bgcolor: "secondary.main",
+    color: "secondary.contrastText",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.18)",
+
+    // left indicator bar
+    "&::before": {
+      content: '""',
+      position: "absolute",
+      left: -12,
+      top: "20%",
+      height: "60%",
+      width: 4,
+      borderRadius: "0 4px 4px 0",
+      bgcolor: "secondary.main",
+    },
+
+    "&:hover": {
+      bgcolor: "secondary.main",
+    },
   },
 };
 
 const iconStyle = {
   color: "inherit",
-  minWidth: 40,
+  minWidth: 36,
+};
+
+const dividerStyle = {
+  borderColor: (theme: any) => alpha(theme.palette.common.white, 0.12),
+  mx: 2,
 };
 
 export default SideBar;

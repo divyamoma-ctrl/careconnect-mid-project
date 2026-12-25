@@ -25,8 +25,42 @@ const initialState: CampaignSupportState = {
 };
 
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { getAllAdminUsersFns } from "../../services/helper/api-functions/userManagement.function";
+import { createNotificationFns } from "../../services/helper/api-functions/notification.function";
 
  // CREATE CAMPAIGN SUPPORT
+// export const createCampaignSupportThunk = createAsyncThunk<
+//   {
+//     success: true;
+//     message: string;
+//     data: CampaignSupport;
+//   },
+//   CampaignSupportPayload,
+//   {
+//     rejectValue: string;
+//   }
+// >("campaignSupport/create", async (payload, { rejectWithValue }) => {
+//   const response = await createCampaignSupportFns(payload);
+
+//   if (response.success) {
+//     return {
+//       success: true,
+//       message: response.message,
+//       data: response.data,
+//     };
+//   }
+
+//   return rejectWithValue(
+//     response.message || "Failed to submit campaign support",
+//   );
+// });
+
+
+
+
+
+
+// CREATE CAMPAIGN SUPPORT
 export const createCampaignSupportThunk = createAsyncThunk<
   {
     success: true;
@@ -38,19 +72,50 @@ export const createCampaignSupportThunk = createAsyncThunk<
     rejectValue: string;
   }
 >("campaignSupport/create", async (payload, { rejectWithValue }) => {
-  const response = await createCampaignSupportFns(payload);
+  try {
+    const response = await createCampaignSupportFns(payload);
 
-  if (response.success) {
+    if (!response.success) {
+      return rejectWithValue(
+        response.message || "Failed to submit campaign support"
+      );
+    }
+
+    // CREATE NOTIFICATION FOR ADMINS
+    try {
+      const admins = await getAllAdminUsersFns();
+
+      await Promise.all(
+        admins.map((admin) =>
+          createNotificationFns({
+            userId: admin.$id,
+            requestId: response.data.$id,
+            title: "New Campaign Support",
+            message: "A user has submitted campaign support.",
+            type: "new_campaign_support",
+            isRead: false,
+          })
+        )
+      );
+    } catch (notificationError) {
+      console.error(
+        "Campaign support notification error:",
+        notificationError
+      );
+    }
+
     return {
       success: true,
       message: response.message,
       data: response.data,
     };
+  } catch (error) {
+    return rejectWithValue(
+      error instanceof Error
+        ? error.message
+        : "Failed to submit campaign support"
+    );
   }
-
-  return rejectWithValue(
-    response.message || "Failed to submit campaign support",
-  );
 });
 
 // GET CAMPAIGN SUPPORT RECORDS

@@ -126,8 +126,9 @@ const HomeEmergencySupport = () => {
               {/* Support Options */}
               <div className="mt-4 space-y-2">
                 <Link
-                  to="/women-support"
+                  to="/support-request"
                   className="group flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 transition hover:border-yellow-300/40 hover:bg-white/10"
+                  state={{ supportType: "women" }}
                 >
                   <div>
                     <h4 className="text-sm font-semibold text-white">
@@ -145,8 +146,9 @@ const HomeEmergencySupport = () => {
                 </Link>
 
                 <Link
-                  to="/child-welfare"
+                  to="/support-request"
                   className="group flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/5 p-3 transition hover:border-yellow-300/40 hover:bg-white/10"
+                   state={{ supportType: "child" }}
                 >
                   <div>
                     <h4 className="text-sm font-semibold text-white">

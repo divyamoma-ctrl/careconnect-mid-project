@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Play, X } from "lucide-react";
+import storyImage from "../../assets/images/homeImage/story-edu.jpg";
 
 const AboutVideoSection = () => {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
@@ -52,7 +53,7 @@ const videoUrl = "https://www.youtube.com/embed/IZ3SlMPaK1Q?autoplay=1";
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl">
               {/* Cover Image / Thumbnail */}
               <img
-                src="../../src/assets/images/homeImage/story-edu.jpg"
+                src={storyImage}
                 alt="CareConnect Community Impact"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />

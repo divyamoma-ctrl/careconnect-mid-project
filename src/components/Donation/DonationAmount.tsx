@@ -1,8 +1,10 @@
 
-
 import { Heart, ArrowRight } from "lucide-react";
-import { donationAmounts, type DonationFrequency } from "../../types/interface/donationInterface";
 
+import {
+  donationAmounts,
+  type DonationFrequency,
+} from "../../types/interface/donation.Interface";
 
 interface Props {
   amount: number;
@@ -21,6 +23,8 @@ const DonationAmount = ({
 }: Props) => {
   return (
     <div className="rounded-3xl border border-amber-200 bg-white p-5 shadow-xl sm:p-8">
+
+      {/* Heading */}
       <div className="mb-6 flex items-center gap-3">
         <div className="rounded-xl bg-yellow-300 p-3">
           <Heart className="h-6 w-6 text-neutral-900" />
@@ -30,22 +34,26 @@ const DonationAmount = ({
           <p className="text-sm font-semibold uppercase tracking-wider text-amber-700">
             Your kindness matters
           </p>
+
           <h2 className="font-[Fredoka] text-2xl font-bold text-neutral-900">
             Make a Difference
           </h2>
         </div>
       </div>
 
+      {/* Description */}
       <p className="mb-5 text-sm leading-6 text-neutral-600">
         Your contribution can help women and children access the
         support, care and opportunities they deserve.
       </p>
 
+      {/* Donation Frequency */}
       <h3 className="mb-3 font-semibold text-neutral-900">
         How would you like to donate?
       </h3>
 
       <div className="mb-6 grid grid-cols-2 gap-3">
+
         <button
           type="button"
           onClick={() => setFrequency("once")}
@@ -69,13 +77,16 @@ const DonationAmount = ({
         >
           Give Monthly
         </button>
+
       </div>
 
+      {/* Donation Amount */}
       <h3 className="mb-3 font-semibold text-neutral-900">
         Choose your amount
       </h3>
 
       <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+
         {donationAmounts.map((item) => (
           <button
             key={item}
@@ -90,8 +101,10 @@ const DonationAmount = ({
             ₹{item.toLocaleString("en-IN")}
           </button>
         ))}
+
       </div>
 
+      {/* Custom Amount */}
       <label
         htmlFor="customAmount"
         className="mb-2 block text-sm font-semibold text-neutral-800"
@@ -100,57 +113,53 @@ const DonationAmount = ({
       </label>
 
       <div className="mb-6 flex items-center rounded-xl border border-neutral-300 px-4 focus-within:border-amber-500">
+
         <span className="mr-2 text-lg font-bold text-neutral-500">
           ₹
         </span>
 
-        {/* <input
+        <input
           id="customAmount"
           type="number"
           min="1"
           max="1000000"
-          value={amount}
+          value={amount === 0 ? "" : amount}
           onChange={(event) => {
-            const value = Number(event.target.value);
-            setAmount(value);
+            const value = event.target.value;
+
+            if (value === "") {
+              setAmount(0);
+            } else {
+              setAmount(Number(value));
+            }
           }}
           className="w-full bg-transparent py-3 outline-none"
           placeholder="Enter amount"
-        /> */}
+        />
 
-        <input
-  id="customAmount"
-  type="number"
-  min="1"
-  max="1000000"
-  value={amount === 0 ? "" : amount}
-  onChange={(event) => {
-    const value = event.target.value;
-
-    if (value === "") {
-      setAmount(0);
-    } else {
-      setAmount(Number(value));
-    }
-  }}
-  className="w-full bg-transparent py-3 outline-none"
-  placeholder="Enter amount"
-/>
       </div>
 
+      {/* Continue Button */}
       <button
         type="button"
-        disabled={!Number.isFinite(amount) || amount < 1 || amount > 1000000}
+        disabled={
+          !Number.isFinite(amount) ||
+          amount < 1 ||
+          amount > 1000000
+        }
         onClick={onContinue}
         className="flex w-full items-center justify-center gap-2 rounded-xl bg-neutral-900 px-5 py-4 font-bold text-white transition hover:bg-amber-500 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-50"
       >
         Continue to Donor Details
+
         <ArrowRight size={18} />
       </button>
 
+      {/* Footer Message */}
       <p className="mt-4 text-center text-xs text-neutral-500">
-        Your donation checkout will use a secure payment provider.
+        Your contribution helps us create a better future for women and children.
       </p>
+
     </div>
   );
 };

@@ -73,13 +73,63 @@ const UserTable = () => {
         }}
       >
         <Box>
-          <Typography variant="h5">User Management</Typography>
+          <Typography variant="h4" sx={{fontFamily: "Fredoka"}}>User Management</Typography>
 
           <Typography variant="body2" color="text.secondary">
             View and manage all registered users.
           </Typography>
         </Box>
       </Box>
+
+      {/* Summary Cards */}
+<Box
+  sx={{
+    display: "grid",
+  
+    gridTemplateColumns: {
+      xs: "1fr",
+      sm: "repeat(2, 1fr)",
+    },
+    gap: 2,
+    mb: 3,
+  }}
+>
+  <Card
+    elevation={0}
+    sx={{
+      p: 2.5,
+      border: "1px solid #DBEAFE",
+      borderRadius: 3,
+        background: "linear-gradient(135deg, #FFF8E7 0%, #F5DFA8 100%)",
+    }}
+  >
+    <Typography variant="body2" color="text.secondary">
+      Total Users
+    </Typography>
+
+    <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+      {pagination.totalItems}
+    </Typography>
+  </Card>
+
+  <Card
+    elevation={0}
+    sx={{
+      p: 2.5,
+      border: "1px solid #DCFCE7",
+      borderRadius: 3,
+      background: "linear-gradient(135deg, #FFF8E7 0%, #F5DFA8 100%)",
+    }}
+  >
+    <Typography variant="body2" color="text.secondary">
+      Users on Current Page
+    </Typography>
+
+    <Typography variant="h4" sx={{ fontWeight: 700, mt: 1 }}>
+      {adminUsers.length}
+    </Typography>
+  </Card>
+</Box>
 
       {/* Search */}
       <Card

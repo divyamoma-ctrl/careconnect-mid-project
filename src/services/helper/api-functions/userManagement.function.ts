@@ -193,3 +193,31 @@ export const deleteUserFns = async (userId: string) => {
     };
   }
 };
+
+
+
+// GET ALL ADMIN USERS FOR NOTIFICATIONS
+
+export const getAllAdminUsersFns = async () => {
+  try {
+    const response = await tabledb.listRows({
+      databaseId: import.meta.env.VITE_APPWRITE_TABLEDB_ID,
+      tableId: import.meta.env.VITE_APPWRITE_USER_TABLE_ID,
+      queries: [
+        Query.equal("role", "admin"),
+        Query.limit(100),
+      ],
+    });
+
+    return response.rows.map((row: any) => ({
+      $id: row.$id,
+      name: row.name,
+      email: row.email,
+      role: row.role,
+    }));
+  } catch (error: any) {
+    console.log("Error Fetching Admin Users:", error);
+
+    throw error
+  }
+};

@@ -24,6 +24,17 @@ import VolunteerApplicationPage from "../pages/VolunteerApplicationPage";
 import AdminProtect from "../components/AdminProtect";
 import AuthenticationProtect from "../components/AuthenticationProtect";
 import CampaignSupportRecord from "../pages/admin/CampaignSupportRecords";
+import AdminOpportunities from "../pages/admin/AdminOpportunities";
+import UserDashboardWrapper from "../layouts/userDashboardLayouts/UserDashboardWrapper";
+
+import MyProfile from "../pages/userpanel/MyProfile";
+import MyCampaignSupport from "../pages/userpanel/MyCampaignSupport";
+import MyVolunteerApplication from "../pages/userpanel/MyVolunteerApplication";
+import SupportRequestForm from "../components/home/SupportRequestForm";
+import AdminSupportRequests from "../pages/admin/AdminSupportRequests";
+import MySupportRequest from "../pages/userpanel/MySupportRequest";
+import Donation from "../pages/admin/Donation";
+import MyDonations from "../pages/userpanel/MyDonations";
 
 // const Routes = createBrowserRouter([
 //   // -------- USER --------
@@ -134,10 +145,6 @@ import CampaignSupportRecord from "../pages/admin/CampaignSupportRecords";
 
 // export default Routes;
 
-
-
-
-
 const Routes = createBrowserRouter([
   // -------- USER --------
   {
@@ -164,6 +171,10 @@ const Routes = createBrowserRouter([
         path: "women-support",
         element: <WomenSupport />,
       },
+      {
+  path: "support-request",
+  element: <SupportRequestForm />,
+},
       {
         path: "our-work",
         element: <OurWork />,
@@ -228,6 +239,15 @@ const Routes = createBrowserRouter([
             ),
           },
           {
+            path: "opportunities",
+            element: (
+              <AdminProtect allowCoordinator>
+                <AdminOpportunities />
+              </AdminProtect>
+            ),
+          },
+
+          {
             path: "campaigns",
             element: (
               <AdminProtect allowCoordinator>
@@ -243,8 +263,53 @@ const Routes = createBrowserRouter([
               </AdminProtect>
             ),
           },
+
+            {
+            path: "donations",
+            element: (
+              <AdminProtect allowCoordinator>
+               <Donation/>
+              </AdminProtect>
+            ),
+          },
+        {
+          path: "support-requests",
+          element: (
+            <AdminProtect allowCoordinator>
+              <AdminSupportRequests />
+            </AdminProtect>
+          ),
+        },
         ],
       },
+    ],
+  },
+  // -------- USER DasHBOARD PANEL --------
+  {
+    path: "/user-dashboard",
+    element: <UserDashboardWrapper />,
+    children: [
+      {
+        index: true,
+        element: <MyProfile />,
+      },
+      {
+        path: "donations",
+        element: <MyDonations/>
+      },
+      {
+        path:"campaign-support",
+        element: <MyCampaignSupport/>
+      },
+      {
+        path: "applications",
+        element:<MyVolunteerApplication/>
+      },
+      {
+        path: "support-requests",
+        element: <MySupportRequest/>
+      }
+
     ],
   },
 

@@ -4,16 +4,16 @@ import { useNavigate } from "react-router-dom";
 
 interface RoleCardProps {
   role: {
-    id: number;
+    $id: number;
     title: string;
     description: string;
     category: string;
-    icon: LucideIcon; // Direct type
+    iconName: LucideIcon; // Direct type
   };
 }
 
 const VolunteerRoleCard: React.FC<RoleCardProps> = ({ role }) => {
-  const IconComponent = role.icon;
+  const IconComponent = role.iconName;
   const navigate = useNavigate();
 
   return (
@@ -39,7 +39,7 @@ const VolunteerRoleCard: React.FC<RoleCardProps> = ({ role }) => {
 
        <button
           type="button"
-          onClick={() => navigate(`/apply/${role.id}`)}
+          onClick={() => navigate(`/apply/${role.$id}`)}
           className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 px-4 py-1.5 text-xs font-bold text-neutral-950 transition hover:bg-amber-500 cursor-pointer"
         >
           <span>Apply</span>

@@ -176,16 +176,11 @@
 
 // //       return userData;
 
-      
 // //     } catch (error: any) {
 // //       return rejectWithValue(error?.message || "Authentication Failed");
 // //     }
 // //   },
 // // );
-
-
-
-
 
 // export const checkAuthThunk = createAsyncThunk(
 //   "auth/checkAuth",
@@ -205,7 +200,6 @@
 //     }
 //   },
 // );
-
 
 // // ================= AUTH SLICE =================
 
@@ -325,8 +319,7 @@
 //   state.isError = null;
 // })
 //   //====  Redux can restore the authenticated user after a browser refresh. ===
-     
-  
+
 //   .addCase(checkAuthThunk.pending, (state) => {
 //   state.isAuthChecking = true;
 // })
@@ -357,11 +350,6 @@
 
 // export default authSlice.reducer;
 
-
-
-
-
-
 // // // We need to do this ---// Create a new plain JavaScript object
 // //       const userData = {
 // //         $id: userProfile.$id,
@@ -373,25 +361,10 @@
 // //       };
 
 // //       return userData;--------------------As -----------Error was like----
-// //    AuthChecker.tsx:14 A non-serializable value was detected in an action, in the path: `payload.toString`. Value: () => JSONbig.stringify(data) 
-// // Take a look at the logic that dispatched this action:  {type: 'auth/checkAuth/fulfilled', payload: {…}, meta: {…}}meta: {arg: undefined, requestId: 'yXbvmJmm0D3r7tCmQ60OY', requestStatus: 'fulfilled'}payload: {name: 'Super Admin', email: 'admin@gmail.com', password: 'Admin@123', role: 'admin', phone: '9883232741', …}type: "auth/checkAuth/fulfilled"[[Prototype]]: Object 
-// // (See https://redux.js.org/faq/actions#why-should-type-be-a-string-why-should-my-action-types-be-constants) 
-// // (To allow non-serializable values see: 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// //    AuthChecker.tsx:14 A non-serializable value was detected in an action, in the path: `payload.toString`. Value: () => JSONbig.stringify(data)
+// // Take a look at the logic that dispatched this action:  {type: 'auth/checkAuth/fulfilled', payload: {…}, meta: {…}}meta: {arg: undefined, requestId: 'yXbvmJmm0D3r7tCmQ60OY', requestStatus: 'fulfilled'}payload: {name: 'Super Admin', email: 'admin@gmail.com', password: 'Admin@123', role: 'admin', phone: '9883232741', …}type: "auth/checkAuth/fulfilled"[[Prototype]]: Object
+// // (See https://redux.js.org/faq/actions#why-should-type-be-a-string-why-should-my-action-types-be-constants)
+// // (To allow non-serializable values see:
 
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
@@ -433,17 +406,13 @@ export const registerUserThunk = createAsyncThunk(
         return response;
       }
 
-      return rejectWithValue(
-        response.message || "Registration Failed"
-      );
+      return rejectWithValue(response.message || "Registration Failed");
     } catch (error) {
       return rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : "Registration Failed"
+        error instanceof Error ? error.message : "Registration Failed",
       );
     }
-  }
+  },
 );
 
 // ================= LOGIN THUNK =================
@@ -458,17 +427,13 @@ export const loginUserThunk = createAsyncThunk(
         return response;
       }
 
-      return rejectWithValue(
-        response.message || "Login Failed"
-      );
+      return rejectWithValue(response.message || "Login Failed");
     } catch (error) {
       return rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : "Login Failed"
+        error instanceof Error ? error.message : "Login Failed",
       );
     }
-  }
+  },
 );
 
 // ================= LOGOUT THUNK =================
@@ -483,17 +448,13 @@ export const logoutUserThunk = createAsyncThunk(
         return response;
       }
 
-      return rejectWithValue(
-        response.message || "Logout Failed"
-      );
+      return rejectWithValue(response.message || "Logout Failed");
     } catch (error) {
       return rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : "Logout Failed"
+        error instanceof Error ? error.message : "Logout Failed",
       );
     }
-  }
+  },
 );
 
 // ================= CHECK AUTH THUNK =================
@@ -502,10 +463,10 @@ export const checkAuthThunk = createAsyncThunk(
   "auth/checkAuth",
   async (_, { rejectWithValue }) => {
     try {
-      // 1. Get currently authenticated user
+      // 1. Check authenticated user
       const authUser = await account.get();
 
-      // 2. Fetch user profile from TableDB
+      // 2. Fetch user profile
       const userProfile = await tabledb.getRow({
         databaseId: import.meta.env.VITE_APPWRITE_TABLEDB_ID,
         tableId: import.meta.env.VITE_APPWRITE_USER_TABLE_ID,
@@ -519,21 +480,27 @@ export const checkAuthThunk = createAsyncThunk(
         });
 
         return rejectWithValue(
-          "Your account has been suspended by the administrator."
+          "Your account has been suspended by the administrator.",
         );
       }
 
-      // 4. Return a plain JavaScript object
+      // 4. Return user profile
       return toPlainUser(userProfile);
-
     } catch (error) {
-      return rejectWithValue(
-        error instanceof Error
-          ? error.message
-          : "Authentication Failed"
-      );
+      const errorMessage = error instanceof Error ? error.message : "";
+
+      // No active session: normal guest state
+      if (
+        errorMessage.includes("missing scopes") ||
+        errorMessage.includes("guests") ||
+        errorMessage.includes("401")
+      ) {
+        return rejectWithValue("No active session");
+      }
+
+      return rejectWithValue(errorMessage || "Authentication Failed");
     }
-  }
+  },
 );
 
 // ================= AUTH SLICE =================
@@ -614,6 +581,7 @@ const authSlice = createSlice({
       .addCase(logoutUserThunk.fulfilled, (state) => {
         state.isLoading = false;
         state.isError = null;
+        state.isAuthChecking = false;
         state.isAuthenticate = false;
         state.user = null;
         state.role = null;
@@ -639,11 +607,17 @@ const authSlice = createSlice({
         state.role = action.payload.role;
       })
 
-      .addCase(checkAuthThunk.rejected, (state) => {
+      .addCase(checkAuthThunk.rejected, (state, action) => {
         state.isAuthChecking = false;
         state.isAuthenticate = false;
         state.user = null;
         state.role = null;
+
+        if (action.payload === "No active session") {
+          state.isError = null;
+        } else {
+          state.isError = action.payload as string;
+        }
       });
   },
 });
