@@ -11,7 +11,7 @@ export const makeDifferenceData: MakeDifference[] = [
     title: "Donate to Support",
     description:
       "Help provide education, healthcare, and essential resources.",
-        link:"/donate"
+        link:"/donateNow"
   },
   {
     id: 2,

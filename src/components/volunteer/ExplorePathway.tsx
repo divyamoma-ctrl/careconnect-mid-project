@@ -111,56 +111,7 @@ export const ExplorePathway: React.FC = () => {
           </div>
 
           {/* Right: Information Panel */}
-          {/* <aside className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-950/90 p-6 text-white shadow-xl backdrop-blur-xl">
-
-            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-lineaer-to-br from-amber-400/30 via-amber-500/10 to-transparent blur-2xl" />
-
-            <div className="relative">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-neutral-950 shadow-md">
-                <BriefcaseBusiness className="h-6 w-6" />
-              </div>
-
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-300">
-                Your Next Chapter
-              </span>
-
-              <h3 className="mt-2 font-[Fredoka] text-xl font-bold leading-snug">
-                Make Your Work Matter.
-              </h3>
-
-              <p className="mt-3 text-xs leading-relaxed text-neutral-300">
-                Bring your knowledge, experience, and passion to work that
-                creates lasting social impact across communities.
-              </p>
-
-              <div className="mt-6 space-y-3.5">
-                {[
-                  "Purpose-driven work",
-                  "Opportunities to learn",
-                  "Collaborative teams",
-                ].map((benefit) => (
-                  <div
-                    key={benefit}
-                    className="flex items-center gap-2.5 text-xs font-medium text-neutral-200"
-                  >
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-amber-400" />
-                    <span>{benefit}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="relative mt-8 border-t border-white/10 pt-5">
-              <div className="mb-4 flex items-center gap-2 text-xs text-neutral-300">
-                <Clock className="h-4 w-4 shrink-0 text-amber-400" />
-                <span>Roles vary by experience and location.</span>
-              </div>
-
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-neutral-400">
-                Check eligibility criteria before submitting your application.
-              </p>
-            </div>
-          </aside> */}
+       
 
           <aside className="relative flex h-fit flex-col overflow-hidden rounded-2xl border border-neutral-800/80 bg-neutral-950/90 p-6 text-white shadow-xl backdrop-blur-xl lg:col-span-4">
             {/* Background Glow */}

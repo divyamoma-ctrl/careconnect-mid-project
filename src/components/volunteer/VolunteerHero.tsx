@@ -1,12 +1,6 @@
-
-
-
-
-
 import { ArrowRight, BriefcaseBusiness, HeartHandshake } from "lucide-react";
 // import volunteerBg from "../../assets/images/volunteer/volunteer-bg.jpg";
 import volunteerBg from "../../assets/images/volunteer/vol-bg2.jpg";
-
 
 const VolunteerHero = () => {
   return (
@@ -38,7 +32,7 @@ const VolunteerHero = () => {
         {/* Action Buttons */}
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a
-            href="#volunteer-form"
+            href="#career-opportunities"
             className="inline-flex items-center gap-2 rounded-full bg-yellow-400 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-yellow-300"
           >
             <HeartHandshake size={17} />
@@ -47,7 +41,7 @@ const VolunteerHero = () => {
           </a>
 
           <a
-            href="/careers"
+            href="#career-opportunities"
             className="inline-flex items-center gap-2 rounded-full border border-white/60 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-yellow-300 hover:bg-white/10"
           >
             <BriefcaseBusiness size={17} />
@@ -60,4 +54,3 @@ const VolunteerHero = () => {
 };
 
 export default VolunteerHero;
-

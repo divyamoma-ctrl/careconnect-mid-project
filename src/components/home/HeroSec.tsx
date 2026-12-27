@@ -48,7 +48,7 @@ const HeroSec = () => {
               </NavLink>
 
               <NavLink
-                to="/donate"
+                to="/donateNow"
                 className="group rounded-full border-2 border-white px-6 py-3 font-semibold text-white transition hover:bg-white hover:text-gray-900 flex items-center gap-1 text-xs md:text-base"
               >
                 <Heart strokeWidth={1.25} size={17} fill="white" className=" text-[#fffce5] transition-colors group-hover:text-black" />
